@@ -1,5 +1,6 @@
 import { deflateSync } from "node:zlib";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { publishFile } from "../shared/publish.ts";
+import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { hashJson } from "../shared/hash.ts";
 
@@ -111,6 +112,6 @@ export function softShadow(width: number, height: number, radius: number, pad = 
 export function cachedPng(dir: string, key: unknown, make: () => Buffer): string {
   mkdirSync(dir, { recursive: true });
   const path = join(dir, `${hashJson(key)}.png`);
-  if (!existsSync(path)) writeFileSync(path, make());
+  if (!existsSync(path)) publishFile(path, make());
   return path;
 }

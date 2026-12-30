@@ -10,3 +10,4 @@ export { cacheDir, packageRoot, packageVersion, vid2Home } from "./paths.ts";
 export { createLogger } from "./log.ts";
 export type { Logger, LogLevel } from "./log.ts";
 
+export { publishCopy, publishFile } from "./publish.ts";

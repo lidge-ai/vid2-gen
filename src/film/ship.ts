@@ -92,7 +92,7 @@ export async function shipFilm(project: Project): Promise<ShipReport> {
   if (ready) {
     const { ffmpeg } = locateTools();
     file = await renderedFile(ctx, video, evidence);
-    picture = await measureVideo(video, ffmpeg, ctx.fps, file.qa.facts.durationS);
+    picture = await measureVideo(video, ffmpeg, ctx.fps, file.qa.facts);
     artifacts["contact"] = shown(project, join(evidence, "contact.png"));
     artifacts["phone"] = shown(project, await phoneStills(ctx, video, ffmpeg, file.qa.facts.frames, evidence));
     if (ctx.sheet && audio && existsSync(audio) && file.qa.facts.audio) {

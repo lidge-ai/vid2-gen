@@ -33,6 +33,8 @@
       "default": "./dist/index.js"
     },
     "./schema/timeline.v1.json": "./schema/timeline.v1.json",
+    "./schema/film.v1.json": "./schema/film.v1.json",
+    "./schema/cue-sheet.v1.json": "./schema/cue-sheet.v1.json",
     "./package.json": "./package.json"
   },
   "types": "./dist/index.d.ts",
@@ -44,6 +46,8 @@
     "assets/icons",
     "skills",
     "templates",
+    "profiles",
+    "forms",
     "examples",
     "!examples/workspace.mjs",
     "!examples/ima2-launch/check-sync.mjs",
@@ -55,6 +59,7 @@
     "!**/.DS_Store",
     "skills-manifest.json",
     ".claude-plugin",
+    ".codex-plugin",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"

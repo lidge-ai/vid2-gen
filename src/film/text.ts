@@ -36,6 +36,9 @@ function carriers(list: ReadableText[], wanted: string[]): ReadableText[] | null
   const layers = new Map<string, ReadableText[]>();
   for (const text of list) layers.set(text.layer, [...layers.get(text.layer) ?? [], text]);
   const joined = [...layers.values()].map((texts) => ({ texts, all: squash(texts.map((x) => x.text).join("")) }));
+  // The layer with most of the caption wins, so "a" is not credited to an axis label.
+  const share = (all: string): number => wanted.filter((word) => all.includes(word)).length;
+  joined.sort((a, b) => share(b.all) - share(a.all));
   const used = new Set<ReadableText>();
   for (const word of wanted) {
     const layer = joined.find((x) => x.all.includes(word));

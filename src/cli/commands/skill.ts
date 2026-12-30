@@ -1,3 +1,6 @@
+import { cpSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { music2 } from "../../score/index.ts";
 import { Vid2Error } from "../../shared/errors.ts";
 import { installSkills, listSkills, skillPath } from "../../skill/index.ts";
 import type { SkillAgent } from "../../skill/index.ts";
@@ -27,27 +30,35 @@ const pathSpec: CommandSpec = {
 
 const installSpec: CommandSpec = {
   name: "install", summary: "Copy (or link) every packaged skill into an agent's skill directory",
-  usage: "vid2 skill install [--agent codex|claude|agents | --dir <path> | --tmp] [--link] [--json]",
+  usage: "vid2 skill install [--agent codex|claude|agents | --dir <path> | --tmp] [--link] [--with-music2] [--json]",
   options: {
     agent: { type: "string", value: "<codex|claude|agents>", description: "Install into that agent's default skill directory" },
     dir: { type: "string", value: "<path>", description: "Destination parent directory for the skills" },
     tmp: { type: "boolean", description: "Install under the system temporary directory" },
     link: { type: "boolean", description: "Symlink skill directories instead of copying" },
+    "with-music2": { type: "boolean", description: "Also copy the music2 skill from the installed music2-gen" },
   },
   examples: ["vid2 skill install --agent codex", "vid2 skill install --dir ./.agents/skills --link"],
-  run({ args, values, cwd }) {
+  async run({ args, values, cwd }) {
     if (args.length) return Promise.reject(new Vid2Error("E_INPUT", "skill install takes no positional arguments"));
     const agent = values["agent"];
     if (agent !== undefined && (typeof agent !== "string" || !AGENTS.includes(agent))) {
       return Promise.reject(new Vid2Error("E_INPUT", "--agent must be codex, claude or agents"));
     }
-    return Promise.resolve({ command: "skill", data: { ...installSkills({
+    // Ask music2 first: a missing engine must not leave half an install behind.
+    const song = values["with-music2"] === true ? String((await music2(["skill", "path"])).data["path"]) : undefined;
+    const installed = installSkills({
       cwd,
       ...(typeof values["dir"] === "string" ? { dir: values["dir"] } : {}),
       ...(values["tmp"] === true ? { tmp: true } : {}),
       ...(agent ? { agent: agent as SkillAgent } : {}),
       ...(values["link"] === true ? { link: true } : {}),
-    }) } });
+    });
+    if (!song) return { command: "skill", data: { ...installed } };
+    if (!existsSync(join(song, "SKILL.md"))) throw new Vid2Error("E_NOT_FOUND", `music2 has no skill at ${song}`);
+    const target = join(installed.target, "music2");
+    cpSync(song, target, { recursive: true, force: true });
+    return { command: "skill", data: { ...installed, music2: target } };
   },
 };
 

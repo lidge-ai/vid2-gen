@@ -27,7 +27,7 @@ const FIXED: Choice[] = [
     { id: "quick", name: "125-150 bpm, changes on beats", use: "Short clips with few words.", avoid: "Captions longer than five words.", details: { bpm: [125, 150] } }] },
   { topic: "score", question: "What does the music do?", rule: "Start sparse, lift once, on the payoff. The film must work without it.", options: [
     { id: "house", name: "House, 120-126 bpm", use: "Upbeat product demos.", avoid: "Serious or quiet subjects.", details: { genre: "house", bpm: 122, key: "A minor" } },
-    { id: "lofi_hiphop", name: "Lo-fi, 72-88 bpm", use: "Explainers, study and calm tools.", avoid: "The film needs a sharp lift.", details: { genre: "lofi_hiphop", bpm: 84, key: "D minor" } },
+    { id: "lofi_hiphop", name: "Lo-fi, 72-88 bpm", use: "Explainers, study and calm tools.", avoid: "The film needs a sharp lift.", details: { genre: "lofi_hiphop", bpm: 84, key: "F major" } },
     { id: "boom_bap", name: "Boom bap, 86-96 bpm", use: "Playful explainers with a clear beat to cut on.", avoid: "A formal audience.", details: { genre: "boom_bap", bpm: 92, key: "D minor" } },
     { id: "techno", name: "Techno, 126-134 bpm", use: "Machines, terminals and infrastructure.", avoid: "Warm, personal subjects.", details: { genre: "techno", bpm: 130, key: "F minor" } },
     { id: "none", name: "No music", use: "Website loops and real sound recordings.", avoid: "Feeds where sound is expected.", details: { engine: "none" } }] },

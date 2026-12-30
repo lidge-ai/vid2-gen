@@ -7,8 +7,6 @@ import { checkFilm, choiceFor, choices, FilmSchema, filmSheet, initFilm, loadPro
 import type { ShipStatus } from "../../film/index.ts";
 import { renderPlan } from "../../render/index.ts";
 import { Vid2Error } from "../../shared/errors.ts";
-import { music2Status } from "../../score/index.ts";
-import type { CommandResult } from "../output.ts";
 import type { CommandOption, CommandSpec, RunContext } from "../registry.ts";
 import { parentCommand } from "../tree.ts";
 import { planFromTimeline } from "./plan-shared.ts";
@@ -179,15 +177,10 @@ const schemaSpec: CommandSpec = {
   run(ctx) { atMost(ctx, "schema", 0); return Promise.resolve({ command: "film schema", data: { schema: z.toJSONSchema(FilmSchema, { target: "draft-2020-12", io: "input" }) } }); },
 };
 
-const enginesSpec: CommandSpec = {
-  name: "engines", summary: "Show whether music2 is ready to score films", usage: "vid2 film engines [--json]", options: {}, examples: ["vid2 film engines --json"],
-  async run(ctx): Promise<CommandResult> { atMost(ctx, "engines", 0); return { command: "film engines", data: { music2: await music2Status() } }; },
-};
-
 export const film = parentCommand({
   name: "film", group: "produce", summary: "Make a whole film: plan, score, cut, ship check and sign-off",
-  usage: "vid2 film <route|choices|recipe|init|plan|bible|score|sync|check|ship|signoff|schema|engines> [options] [--json]",
+  usage: "vid2 film <route|choices|recipe|init|plan|bible|score|sync|check|ship|signoff|schema> [options] [--json]",
   description: "One manifest (film.json) carries the claim, shots, music cues and licences. Usual order: route, init, score, preview and cut, check, ship --render, signoff.",
-  options: {}, subcommands: [routeSpec, choicesSpec, recipeSpec, initSpec, planSpec, bibleSpec, scoreSpec, syncSpec, checkSpec, shipSpec, signoffSpec, schemaSpec, enginesSpec],
+  options: {}, subcommands: [routeSpec, choicesSpec, recipeSpec, initSpec, planSpec, bibleSpec, scoreSpec, syncSpec, checkSpec, shipSpec, signoffSpec, schemaSpec],
   examples: ["vid2 film route --place vertical --subject idea", "vid2 film init my-film --target x-landscape", "vid2 film score my-film", "vid2 film ship my-film --render"],
 });

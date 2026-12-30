@@ -3,7 +3,7 @@ import { runChecked } from "../shared/index.ts";
 
 export interface VideoReading { seconds: number; openingDetail: number; stills: [number, number][]; flashes: { max: number; atS: number } }
 
-const luminance = (y: number): number => { const v = Math.min(1, Math.max(0, (y - 16) / 219)); return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+const luminance = (y: number): number => { const v = y / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
 
 /** WCAG 2.3.1 on frame averages: a flash is a pair of opposing changes of at least 10 % relative luminance whose darker side is under 0.8. */
 export function countFlashes(levels: number[], fps: number): { max: number; atS: number } {
@@ -23,15 +23,32 @@ export function countFlashes(levels: number[], fps: number): { max: number; atS:
   return { max, atS };
 }
 
-export async function measureVideo(video: string, ffmpeg: string, fps: number, seconds: number): Promise<VideoReading> {
-  const log = (await runChecked(ffmpeg, ["-hide_banner", "-i", video, "-an", "-vf",
-    "scale=320:-2,signalstats,metadata=mode=print:key=lavfi.signalstats.YAVG,freezedetect=n=-60dB:d=1.5", "-f", "null", "-"])).stderr;
-  const levels = [...log.matchAll(/signalstats\.YAVG=([\d.]+)/g)].map((m) => luminance(Number(m[1])));
-  const starts = [...log.matchAll(/freeze_start:\s*([\d.]+)/g)].map((m) => Number(m[1]));
-  const ends = [...log.matchAll(/freeze_end:\s*([\d.]+)/g)].map((m) => Number(m[1]));
-  const first = await runChecked(ffmpeg, ["-v", "error", "-i", video, "-frames:v", "1", "-vf", "scale=160:-2,format=gray", "-f", "rawvideo", "pipe:1"]);
-  const px = [...first.stdout];
-  const mean = px.reduce((a, b) => a + b, 0) / Math.max(1, px.length);
-  const openingDetail = Math.sqrt(px.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, px.length));
-  return { seconds, openingDetail, stills: starts.map((s, i) => [s, ends[i] ?? seconds]), flashes: countFlashes(levels, fps) };
+/** Longer than this without any cell changing by STILL_LEVEL counts as a still stretch. */
+const STILL_S = 1.5;
+const STILL_LEVEL = 5;
+
+/** Runs in which no cell of a small grey frame moves away from the run's first frame. A whole-frame average would miss a cursor or a growing bar. */
+export function stillRuns(frames: Uint8Array[], fps: number): [number, number][] {
+  const runs: [number, number][] = [];
+  let start = 0;
+  for (let i = 1; i <= frames.length; i++) {
+    const moved = i === frames.length || frames[i]!.some((v, k) => Math.abs(v - frames[start]![k]!) >= STILL_LEVEL);
+    if (!moved) continue;
+    if ((i - start) / fps >= STILL_S) runs.push([start / fps, i / fps]);
+    start = i;
+  }
+  return runs;
+}
+
+const WIDTH = 160;
+export async function measureVideo(video: string, ffmpeg: string, fps: number, facts: { width: number; height: number; durationS: number }): Promise<VideoReading> {
+  const height = Math.max(2, Math.round(WIDTH * facts.height / facts.width / 2) * 2);
+  const raw = (await runChecked(ffmpeg, ["-v", "error", "-i", video, "-an", "-vf", `scale=${WIDTH}:${height}:flags=area,format=gray`, "-f", "rawvideo", "pipe:1"])).stdout;
+  const size = WIDTH * height;
+  const frames = Array.from({ length: Math.floor(raw.length / size) }, (_, i): Uint8Array => raw.subarray(i * size, (i + 1) * size));
+  const mean = (frame: Uint8Array): number => { let sum = 0; for (const v of frame) sum += v; return sum / size; };
+  const first = frames[0] ?? new Uint8Array(size);
+  const level = mean(first);
+  const openingDetail = Math.sqrt(first.reduce((a, b) => a + (b - level) ** 2, 0) / size);
+  return { seconds: facts.durationS, openingDetail, stills: stillRuns(frames, fps), flashes: countFlashes(frames.map((f) => luminance(mean(f))), fps) };
 }
