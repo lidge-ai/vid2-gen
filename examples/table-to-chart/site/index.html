@@ -44,6 +44,7 @@ th, td { height: var(--row); padding: 0 14px; border-bottom: 2px solid var(--rul
 th { border-bottom: 3px solid var(--ink); }
 th:first-child, td:first-child { text-align: left; }
 .picked { background: var(--ink); color: var(--paper); }
+.picked ::selection { background: transparent; color: var(--paper); }
 @media (max-width: 1100px) { main { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
@@ -80,7 +81,7 @@ const make = (parent, tag, attributes = {}, text) => {
 
 for (const [id, rows] of Object.entries(samples)) {
   const table = make(find("samples"), "table", { id });
-  table.addEventListener("click", () => getSelection().selectAllChildren(table));
+  table.addEventListener("click", () => { mark(table); getSelection().selectAllChildren(table); });
   rows.forEach((row, i) => { const line = make(table, "tr"); row.forEach((cell) => make(line, i ? "td" : "th", {}, cell)); });
 }
 const box = find("table");
@@ -95,10 +96,12 @@ box.addEventListener("keydown", (event) => {
   box.select();
   markSelection();
 });
+// Marked at the click too: the selection event comes a frame later, and that frame would show ragged words.
+function mark(chosen) { for (const table of document.querySelectorAll("table")) table.classList.toggle("picked", table === chosen); }
 document.addEventListener("selectionchange", () => {
   markSelection();
   const picked = getSelection();
-  for (const table of document.querySelectorAll("table")) table.classList.toggle("picked", !picked.isCollapsed && picked.containsNode(table.rows[1]));
+  mark([...document.querySelectorAll("table")].find((table) => !picked.isCollapsed && picked.containsNode(table.rows[1])));
 });
 
 // Copy as plain tab-separated text, the way a spreadsheet does.
