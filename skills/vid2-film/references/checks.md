@@ -39,6 +39,7 @@
 | G4 silences | the music is over -50 dBFS inside one | |
 | G5 accents heard | no attack within 50 ms in the delivered sound; a drop under 1.5 dB lift warns | whether it feels good |
 | G6 accents seen | the picture does not change at a drop. Warns for a hit, and for a drop inside steady motion | whether it is the right picture |
+| G7 ending (warning) | the last 50 ms are louder than -30 dBFS, so the music stops mid-note | |
 
 Limits with a source are listed in each `vid2 film choices target` entry. The rest are house rules, kept where the check lives in `src/film/gates/`.
 

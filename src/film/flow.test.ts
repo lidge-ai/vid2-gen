@@ -66,7 +66,7 @@ void test("every form scaffolds a valid draft that the check refuses only for wh
 
 void test("choices and recipes are complete, and recipe fragments validate", () => {
   for (const c of choices()) assert.ok(c.options.length >= 3 && c.options.every((o) => o.use && o.avoid), c.topic);
-  const known = new Set("A1 A2 A3 B1 B2 B3 C1 C2 C3 C4 C5 C6 D1 D2 D3 E1 E2 E3 E4 E5 E6 E7 F1 F2 F3 F4 F5 G1 G2 G3 G4 G5".split(" "));
+  const known = new Set("A1 A2 A3 B1 B2 B3 C1 C2 C3 C4 C5 C6 D1 D2 D3 E1 E2 E3 E4 E5 E6 E7 F1 F2 F3 F4 F5 G1 G2 G3 G4 G5 G6 G7 C7 C8".split(" "));
   for (const r of RECIPES) {
     assert.ok(r.checks.every((c) => known.has(c)), r.id);
     if (r.layers) TimelineSchema.parse({ version: 1, scenes: [{ id: "a", duration: 1, layers: r.layers }] });

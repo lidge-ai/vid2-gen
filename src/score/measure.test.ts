@@ -26,6 +26,7 @@ void test("a drop under a noise riser and a hit after a silence are heard on tim
   assert.deepEqual(accents.map((a) => [a.id, a.heard]), [["drop", true], ["end", true]]);
   assert.ok(accents[0]!.liftDb! > 1.5, String(accents[0]!.liftDb));
   assert.equal(silences[0]!.quiet, true);
+  assert.ok(readScore(song(), sheet).endDbfs < -100);
 });
 void test("music that comes 120 ms late is not heard at the marker", () => {
   assert.deepEqual(readScore(song(0.12), sheet).accents.map((a) => a.heard), [false, false]);
@@ -38,5 +39,6 @@ void test("a note leaking into a silence fails it", () => {
 void test("a level drone has no accents", () => {
   const drone = Float32Array.from({ length: 8 * RATE }, (_, i) => 0.3 * Math.sin(2 * Math.PI * 220 * i / RATE));
   assert.deepEqual(readScore(drone, sheet).accents.map((a) => a.heard), [false, false]);
+  assert.ok(readScore(drone, sheet).endDbfs > -20, "a drone that stops at full level is cut off");
   assert.ok(Math.abs(rmsDb(drone, 1, 2) + 13.5) < 0.2);
 });

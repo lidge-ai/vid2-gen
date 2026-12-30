@@ -54,9 +54,11 @@ export function grooveChecks(ctx: FilmContext): FilmCheck[] {
 export interface HeardScore { score: ScoreReading | null; film: ScoreReading | null }
 /** Under this share of the picture nothing a viewer would notice has changed. */
 const SEEN_SHARE = 0.01;
+/** Louder than this in the last 50 ms, the music sounds chopped off. */
+const END_DBFS = -30;
 
 export function measuredGrooveChecks(ctx: FilmContext, heard: HeardScore, video: VideoReading | null): FilmCheck[] {
-  const titles = { G4: "Silences are silent in the music", G5: "Drops and hits can be heard in the film", G6: "Drops and hits can be seen in the film" };
+  const titles = { G4: "Silences are silent in the music", G5: "Drops and hits can be heard in the film", G6: "Drops and hits can be seen in the film", G7: "The sound finishes" };
   const { film } = ctx.project;
   if (film.score.engine === "none") return Object.entries(titles).map(([id, title]) => skipped(id, title, "measured", "not_applicable", NONE));
   if (!heard.score || !heard.film || !video) {
@@ -78,5 +80,7 @@ export function measuredGrooveChecks(ctx: FilmContext, heard: HeardScore, video:
     accents ? { ...five, status: faint.length ? "fail" : flat.length ? "warn" : "pass" } : skipped("G5", titles.G5, "measured", "not_applicable", "the plan has no drop or hit"),
     seen.length ? { ...check("G6", titles.G6, "measured", [...unseen, ...even], `${seen.length} accents change the picture`, { measured: { seen } }), status: seen.some((s) => s.kind === "drop" && s.share < SEEN_SHARE) ? "fail" : unseen.length || even.length ? "warn" : "pass" }
       : skipped("G6", titles.G6, "measured", "not_applicable", "the plan has no drop or hit"),
+    ctx.project.target.loop ? skipped("G7", titles.G7, "measured", "not_applicable", "a loop runs on")
+      : check("G7", titles.G7, "measured", heard.film.endDbfs > END_DBFS ? [`the last 50 ms are at ${heard.film.endDbfs} dBFS: the music stops mid-note`] : [], `ends at ${heard.film.endDbfs} dBFS`, { severity: "warn", fix: "let the last note ring out before the end, or lengthen audio.music.fadeOut", measured: { endDbfs: heard.film.endDbfs } }),
   ];
 }

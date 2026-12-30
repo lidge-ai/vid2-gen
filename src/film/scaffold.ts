@@ -38,7 +38,7 @@ function timelineOf(shots: Record<string, unknown>[], target: Target, look: Look
     beat: scored ? { map: "music/cues.json" } : { bpm }, sources: scored ? { score: { type: "audio", path: "media/score.wav" } } : {},
     scenes: shots.map((s) => ({ id: s["id"], duration: `${String(s["bars"])}bar`, background: look.background, notes: s["purpose"], layers: [
       { type: "text", text: s["caption"], x: Math.round(box.x + box.w / 2), y: Math.round(box.y + box.h / 2), align: "center", maxWidth: Math.round(box.w), size, font: look.font, weight: look.weight, color: look.ink, animation: "none" }] })),
-    ...(scored ? { audio: { music: { source: "score", fadeOut: "0.2s" }, autoCues: false } } : {}) };
+    ...(scored ? { audio: { music: { source: "score", fadeOut: "0.5s" }, autoCues: false } } : {}) };
 }
 
 export async function initFilm(dir: string, opts: InitOptions): Promise<{ dir: string; files: string[]; film: Record<string, unknown> }> {

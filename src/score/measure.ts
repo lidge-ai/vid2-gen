@@ -10,7 +10,9 @@ export const DROP_LIFT_DB = 1.5;
 
 export interface SilenceReading { id: string; startS: number; endS: number; dbfs: number; quiet: boolean }
 export interface AccentReading { id: string; kind: "drop" | "hit"; atS: number; nearestS: number | null; offsetMs: number | null; heard: boolean; liftDb?: number }
-export interface ScoreReading { durationS: number; silences: SilenceReading[]; accents: AccentReading[] }
+export interface ScoreReading { durationS: number; silences: SilenceReading[]; accents: AccentReading[];
+  /** Level of the last 50 ms: high means the sound is cut off rather than finished. */
+  endDbfs: number }
 
 const db = (rms: number): number => (rms <= 1e-6 ? -120 : Math.round(200 * Math.log10(rms)) / 10);
 
@@ -83,7 +85,8 @@ export function readScore(samples: Float32Array, sheet: CueSheet): ScoreReading 
     return { id: marker.id, kind: marker.kind as "drop" | "hit", atS, nearestS, offsetMs: nearestS === null ? null : Math.round((nearestS - atS) * 1000), heard,
       ...(marker.kind === "drop" && atS >= bar ? { liftDb: Math.round((rmsDb(samples, atS, atS + bar) - rmsDb(samples, atS - bar, atS)) * 10) / 10 } : {}) };
   });
-  return { durationS: samples.length / ONSET_SAMPLE_RATE, silences, accents };
+  const durationS = samples.length / ONSET_SAMPLE_RATE;
+  return { durationS, silences, accents, endDbfs: rmsDb(samples, durationS - 0.05, durationS) };
 }
 
 export async function measureScore(path: string, sheet: CueSheet, ffmpeg: string): Promise<ScoreReading> {
