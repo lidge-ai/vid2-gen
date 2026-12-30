@@ -82,13 +82,18 @@ void test("a sign-off belongs to one exact file", async () => {
   assert.equal((await signoffState(project, null)).status, "stale");
 });
 
-const at = (layer: string, text: string, x: number, y = 0): ReadableText => ({ sceneId: "a", layer, text, x, y, width: text.length * 10, height: 20, size: 20, font: "f" });
+const at = (layer: string, text: string, x: number, y = 0): ReadableText => ({ sceneId: "a", layer, node: `${text}${x}`, text, x, y, width: text.length * 10, height: 20, size: 20, font: "f" });
 void test("a caption is its words in order, with nothing slipped between them", () => {
+  const each = (layer: string, text: string, y = 0): ReadableText[] => text.split(" ").map((word, i, all) => at(layer, word, all.slice(0, i).join(" ").length * 10 + (i ? 10 : 0), y));
   const spell = (list: ReadableText[], caption: string): string | undefined => carriers(list, caption)?.map((t) => t.text).join("|");
   assert.equal(spell([at("a/0", "chart", 200), at("a/0", "Here", 0), at("a/0", "is", 60), at("a/0", "the", 100)], "Here is the chart"), "Here|is|the|chart");
-  assert.equal(spell([at("a/0", "Here is not the chart", 0)], "Here is the chart"), undefined);
-  assert.equal(spell([at("a/0", "Here is", 0), at("a/1", "the chart", 0, 40)], "Here is the chart"), "Here is|the chart");
-  assert.equal(spell([at("a/0", "chart is the here", 0)], "Here is the chart"), undefined);
+  assert.equal(spell(each("a/0", "Here is not the chart"), "Here is the chart"), undefined);
+  assert.equal(spell([...each("a/0", "Here is"), ...each("a/1", "the chart", 40)], "Here is the chart"), "Here|is|the|chart");
+  assert.equal(spell(each("a/0", "chart is the here"), "Here is the chart"), undefined);
   assert.equal(spell([..."Paste it"].map((c, i) => at("a/0", c, i * 10)).filter((t) => t.text !== " "), "Paste it"), "Paste|it");
-  assert.equal(spell([at("a/0", "29", 0, 500), at("a/1", "February 29 pays it back", 0)], "February 29 pays it back"), "February 29 pays it back");
+  // Typed words sit closer than half an em, so their letters form one run.
+  assert.equal(spell([..."Hereisthechart"].map((c, i) => at("a/0", c, i * 10)), "Here is the chart"), "Here|is|the|chart");
+  assert.equal(spell([..."unsafe"].map((c, i) => at("a/0", c, i * 10)), "safe"), undefined);
+  assert.equal(spell([..."charts"].map((c, i) => at("a/0", c, i * 10)), "chart"), undefined);
+  assert.equal(spell([at("a/0", "29", 0, 500), ...each("a/1", "February 29 pays it back")], "February 29 pays it back"), "February|29|pays|it|back");
 });

@@ -67,6 +67,32 @@ void test("words hidden inside their own layer, in part or in time fail; words o
   assert.ok((shipStatus(dir, "C8")["measured"].readings as { seenS: number }[])[2]!.seenS >= 3.8, "the caption is followed across the cut");
 });
 
+void test("a covered last word, text over text, clipped text and tiny groups fail; shadowed text on footage and typing pass", { timeout: 600_000 }, async (t) => {
+  if (!requireFfmpeg(t)) return;
+  const film = goodFilm(); const timeline = goodTimeline(film); const scenes = timeline["scenes"];
+  // Covers the last word but for its first letters.
+  scenes[0].layers.push({ type: "shape", shape: "rect", x: 610, y: 300, width: 900, height: 200, color: "#F3EFE6" });
+  scenes[1].layers.push({ ...scenes[1].layers[1], text: "Overlapping words here", x: 220 });
+  scenes[2].layers[1] = { type: "stage", nodes: [{ kind: "group", key: "g", clip: { x: 0, y: 200, width: 460, height: 400 } }, { kind: "text", key: "t", parent: "g", text: "Here is the chart", size: 110, x: 200, y: 400, anchorX: 0, color: "#1D1B18" }] };
+  // White type with a dark shadow over bright, moving footage.
+  timeline["sources"].clip = { type: "video", path: "media/clip.mp4" };
+  film["assets"].push({ path: "media/clip.mp4", what: "Test pattern", origin: "own", license: "own" }); film["shots"][3].truth = { kind: "live" };
+  scenes[3].layers = [{ type: "media", source: "clip" }, { ...scenes[3].layers[1], color: "#FFFFFF", weight: "black", shadow: { color: "#000000FF", blur: 14, y: 2 } }];
+  const dir = writeProject(tempDir("words"), film, timeline, { cues: false });
+  await run("ffmpeg", ["-y", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=640x360:d=3,lutyuv=y=val/3+150", join(dir, "media/clip.mp4")]);
+  await vid2(dir, "film", "score");
+  assert.equal((await vid2(dir, "film", "ship", "--render")).exit, 6);
+  assert.deepEqual((shipStatus(dir, "C8")["measured"].readings as { shot: string; visible: boolean }[]).map((r) => [r.shot, r.visible]), [["open", false], ["ask", false], ["chart", false], ["end", true]], JSON.stringify(shipStatus(dir, "C8")));
+
+  const typed = goodFilm(); const honest = goodTimeline(typed);
+  for (const [i, style] of ["type", "drop", "rise"].entries()) honest["scenes"][i].layers[1] = { type: "kinetic", x: 200, y: 400, align: "left", size: 110, color: "#1D1B18", enter: { style, glyphStagger: "0.01s", stagger: "0.02s" }, states: [{ at: 0, text: typed["shots"][i].caption }] };
+  honest["scenes"][3].layers.push({ type: "text", text: "small", size: 60, x: 1500, y: 700, animation: "none", color: "#1D1B18" });
+  const other = writeProject(tempDir("typed"), typed, honest, { cues: false });
+  await vid2(other, "film", "score");
+  const shipped = await vid2(other, "film", "ship", "--render");
+  assert.equal(shipped.exit, 0, JSON.stringify((shipped.reply["error"]?.details?.report?.checks ?? []).filter((c: { status: string }) => c.status === "fail")));
+});
+
 void test("words that flicker into view are measured by how long they stay", { timeout: 600_000 }, async (t) => {
   if (!requireFfmpeg(t)) return;
   const film = goodFilm(); const timeline = goodTimeline(film);
@@ -79,7 +105,7 @@ void test("words that flicker into view are measured by how long they stay", { t
   assert.equal(shipStatus(dir, "C8")["detail"].length, 1);
 });
 
-void test("ship refuses to render over a source nobody listed", async (t) => {
+void test("ship refuses to render over a source nobody listed, or into a capture folder", async (t) => {
   if (!requireFfmpeg(t)) return;
   const film = goodFilm(); film["output"] = "media/clip.mp4"; const timeline = goodTimeline(film);
   timeline["sources"].clip = { type: "video", path: "media/clip.mp4" }; timeline["scenes"][1].layers.unshift({ type: "media", source: "clip" });
@@ -88,4 +114,7 @@ void test("ship refuses to render over a source nobody listed", async (t) => {
   const reply = await vid2(dir, "film", "ship", "--render");
   assert.equal(reply.exit, 2);
   assert.match(reply.reply["error"].message, /would be overwritten/);
+  film["output"] = "take.vid2cap/footage.mp4"; film["assets"].push({ path: "take.vid2cap", what: "Recording", origin: "own", license: "own" });
+  const inside = await vid2(writeProject(tempDir("clash"), film, goodTimeline(film)), "film", "ship", "--render");
+  assert.deepEqual([inside.exit, /would be overwritten/.test(inside.reply["error"].message)], [2, true]);
 });

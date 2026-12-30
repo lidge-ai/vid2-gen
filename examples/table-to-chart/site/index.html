@@ -20,12 +20,14 @@ header, main, section { width: min(1504px, 100% - 48px); margin-inline: auto; }
 header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 32px; padding: 26px 0 22px; }
 main { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 64px; }
 label { display: block; border-bottom: 3px solid var(--ink); font-size: 22px; }
-textarea { display: block; width: 100%; height: calc(var(--row) * 10); padding: 0; border: 0; border-radius: 0; resize: none;
-  font: inherit; color: inherit; tab-size: 8; white-space: pre; caret-color: var(--ink);
+textarea { display: block; width: 100%; height: calc(var(--row) * 10); padding: 0 12px; border: 0; border-radius: 0; resize: none;
+  font: inherit; color: inherit; tab-size: 6; white-space: pre; caret-color: var(--ink);
   background: repeating-linear-gradient(transparent 0 calc(var(--row) - 2px), var(--rule) 0 var(--row)) local; }
 textarea::placeholder { color: var(--soft); opacity: 1; }
-textarea:focus { outline: 0; }
-.box:focus-within label { box-shadow: 0 3px var(--ink); }
+textarea:focus { outline: 4px solid var(--ink); background-color: #f1f7f1; }
+/* All of the table selected: whole rows, as in the sample tables, not ragged words. */
+textarea.all { color: var(--paper); background-image: linear-gradient(var(--ink) calc(var(--lines) * var(--row)), transparent 0), repeating-linear-gradient(transparent 0 calc(var(--row) - 2px), var(--rule) 0 var(--row)); }
+textarea.all::selection { background: transparent; color: var(--paper); }
 ::selection { background: var(--ink); color: var(--paper); }
 #note { min-height: 27px; padding-top: 10px; }
 svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -81,7 +83,20 @@ for (const [id, rows] of Object.entries(samples)) {
   table.addEventListener("click", () => getSelection().selectAllChildren(table));
   rows.forEach((row, i) => { const line = make(table, "tr"); row.forEach((cell) => make(line, i ? "td" : "th", {}, cell)); });
 }
+const box = find("table");
+function markSelection() {
+  box.style.setProperty("--lines", box.value.trimEnd().split("\n").length);
+  box.classList.toggle("all", box.value !== "" && box.selectionStart === 0 && box.selectionEnd === box.value.length);
+}
+// Browsers report a selection one frame late; selecting here keeps ragged words from flashing first.
+box.addEventListener("keydown", (event) => {
+  if (!(event.metaKey || event.ctrlKey) || event.key !== "a") return;
+  event.preventDefault();
+  box.select();
+  markSelection();
+});
 document.addEventListener("selectionchange", () => {
+  markSelection();
   const picked = getSelection();
   for (const table of document.querySelectorAll("table")) table.classList.toggle("picked", !picked.isCollapsed && picked.containsNode(table.rows[1]));
 });
@@ -121,7 +136,7 @@ function draw({ title, rows }) {
   const goal = rows.map((row) => row.value);
   const step = niceStep(Math.max(...goal, 0));
   const nextCeiling = Math.max(...goal, step);
-  const from = goal.map((_, i) => (heights[i] ?? 0) / ceiling);
+  const before = goal.map((_, i) => heights[i] ?? 0), from = before.map((value) => value / ceiling);
   const pitch = (W - LEFT) / Math.max(rows.length, 1), width = pitch * 0.74;
   chart.replaceChildren();
   make(chart, "text", { class: "title", x: 0, y: 30 }, title ?? "Your chart");
@@ -136,20 +151,17 @@ function draw({ title, rows }) {
     const x = LEFT + i * pitch + (pitch - width) / 2, middle = x + width / 2;
     const col = make(chart, "g", { class: "col" });
     const bar = make(col, "rect", { class: "bar", x, width });
-    // The rules of the paper continue through the ink, so each block of a bar is one step of the scale.
-    const cuts = ticks.filter((tick) => tick < row.value).map((tick) => ({ tick, line: make(col, "path", { d: `M${x} ${y(tick)}h${width}`, stroke: "var(--paper)", "stroke-width": 2 }) }));
     make(col, "text", { class: "day", x: middle, y: BASE + 42 }, row.name);
-    return { bar, cuts, value: make(col, "text", { class: "value", x: middle }), row };
+    return { bar, value: make(col, "text", { class: "value", x: middle }), row };
   });
   make(chart, "path", { d: `M${LEFT} ${BASE}H${W}`, stroke: "var(--ink)", "stroke-width": 4 });
   const start = performance.now(), time = still.matches ? 0 : 460;
   const paint = (now) => {
     const t = time ? Math.min(1, Math.max(0, now - start) / time) : 1, eased = 1 - (1 - t) ** 4;
-    bars.forEach(({ bar, cuts, value, row }, i) => {
+    bars.forEach(({ bar, value, row }, i) => {
       const share = from[i] + (row.value / nextCeiling - from[i]) * eased, height = share * (BASE - TOP);
       bar.setAttribute("y", BASE - height); bar.setAttribute("height", height);
-      for (const { tick, line } of cuts) line.style.display = tick < share * nextCeiling ? "" : "none";
-      value.setAttribute("y", BASE - height - 14); value.textContent = t < 1 ? Math.round(share * nextCeiling).toLocaleString("en-US") : row.shown;
+      value.setAttribute("y", BASE - height - 14); value.textContent = t < 1 ? Math.round(before[i] + (row.value - before[i]) * eased).toLocaleString("en-US") : row.shown;
     });
     if (t < 1) frame = requestAnimationFrame(paint);
   };
@@ -159,11 +171,12 @@ function draw({ title, rows }) {
 }
 
 let wait = 0;
-find("table").addEventListener("input", (event) => {
+box.addEventListener("input", () => {
+  markSelection();
   clearTimeout(wait);
   // A short pause, so that typing does not redraw the chart on every key.
   wait = setTimeout(() => {
-    const result = parse(event.target.value);
+    const result = parse(box.value);
     find("note").textContent = result.error ?? (result.rows.length ? `${result.rows.length} ${result.rows.length === 1 ? "row" : "rows"}` : "");
     if (!result.error) draw(result);
   }, 430);

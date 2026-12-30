@@ -10,7 +10,7 @@ import { probeFfmpeg } from "../probe/index.ts";
 import type { ToolPaths } from "../probe/index.ts";
 import { frameSeekArgs } from "../qa/artifacts.ts";
 import { applyProfile, renderPlan } from "../render/index.ts";
-import { cacheDir, runChecked } from "../shared/index.ts";
+import { cacheDir, hashJson, runChecked } from "../shared/index.ts";
 import type { StageSpec } from "../stage/types.ts";
 import type { ResolvedLayer, ResolvedTimeline } from "../timeline/index.ts";
 import { pxPerPt } from "./catalog.ts";
@@ -27,7 +27,7 @@ export const LABEL_S = 1;
 const linear = (c: number): number => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
 const luminance = (px: Uint8Array, i: number): number => 0.2126 * linear(px[i]!) + 0.7152 * linear(px[i + 1]!) + 0.0722 * linear(px[i + 2]!);
 
-/** Share of the letter pixels that differ from the wordless picture, and their median contrast against it. */
+/** Share of the letter pixels that differ from the wordless picture, and the contrast of the solid part of the strokes against it. */
 export function readInk(film: Uint8Array, bare: Uint8Array, letters: Uint8Array): { seen: number; contrast: number } {
   const ratios: number[] = []; let all = 0;
   for (let i = 0; i + 2 < letters.length; i += 3) {
@@ -38,46 +38,73 @@ export function readInk(film: Uint8Array, bare: Uint8Array, letters: Uint8Array)
     ratios.push((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05));
   }
   ratios.sort((a, b) => a - b);
-  return { seen: all ? ratios.length / all : 0, contrast: ratios.length ? ratios[ratios.length >> 1]! : 1 };
+  return { seen: all ? ratios.length / all : 0, contrast: ratios.length ? ratios[Math.floor(ratios.length * 0.75)]! : 1 };
 }
 
-const hide = (spec: StageSpec, gone: (kind: string) => boolean): Pick<StageSpec, "nodes" | "tracks"> => {
-  const keys = new Set(spec.nodes.filter((n) => gone(n.kind)).map((n) => n.key));
-  return { nodes: spec.nodes.map((n) => (keys.has(n.key) ? { ...n, opacity: 0 } : n)), tracks: spec.tracks.filter((t) => !(keys.has(t.node) && t.prop === "opacity")) };
-};
-const withoutWords = (spec: StageSpec): StageSpec => ({ ...spec, ...hide(spec, (kind) => kind === "text") });
-function onlyWords(spec: StageSpec): StageSpec {
-  const { nodes, tracks } = hide(spec, (kind) => kind !== "text" && kind !== "group");
-  return { ...spec, nodes: nodes.map((n) => (n.kind === "text" ? { ...n, color: "#FFFFFF" } : n)), tracks: tracks.filter((t) => t.prop !== "color") };
+/** Where the caption's letters live: text layers by "scene/index", stage nodes by "scene/index" and node key. */
+type Caption = Map<string, Set<string>>;
+type MapStage = (spec: StageSpec, layerPath: string | undefined) => StageSpec;
+
+function hide(spec: StageSpec, gone: (node: StageSpec["nodes"][number]) => boolean): StageSpec {
+  const keys = new Set(spec.nodes.filter(gone).map((n) => n.key));
+  return { ...spec, nodes: spec.nodes.map((n) => (keys.has(n.key) ? { ...n, opacity: 0 } : n)), tracks: spec.tracks.filter((t) => !(keys.has(t.node) && t.prop === "opacity")) };
+}
+/** Letters-only: just the caption's nodes, white, complete and unclipped, so missing or masked letters show up as missing. */
+function lettersOnly(spec: StageSpec, keep: Set<string>): StageSpec {
+  const { nodes, tracks } = hide(spec, (n) => n.kind !== "group" && !keep.has(n.key));
+  return { ...spec, tracks: tracks.filter((t) => t.prop !== "color" && t.prop !== "reveal"), nodes: nodes.map((n) => {
+    if (n.kind === "group") { const open = { ...n }; delete open.clip; return open; }
+    if (n.kind !== "text") return n;
+    const whole = { ...n, color: "#FFFFFF" };
+    delete whole.reveal;
+    return whole;
+  }) };
 }
 
-/** Text layers lose their letters but keep a backing box; the letters-only film keeps nothing else at all. */
-function strip(t: ResolvedTimeline, only: boolean): ResolvedTimeline {
-  const layer = (l: ResolvedLayer): ResolvedLayer[] => {
-    if (l.type === "text") {
-      if (!only) return l.box ? [{ ...l, color: l.box.color }] : [];
+/** The caption's text layers lose their letters but keep box and shadow; the letters-only film keeps nothing but those letters. */
+function strip(t: ResolvedTimeline, caption: Caption, only: boolean): ResolvedTimeline {
+  const layer = (l: ResolvedLayer, id: string): ResolvedLayer[] => {
+    if (l.type === "text" && caption.has(id)) {
+      if (!only) return [{ ...l, color: `${l.color.slice(0, 7)}00` }];
       const letters = { ...l, color: "#FFFFFF" };
       delete letters.box; delete letters.shadow;
       return [letters];
     }
-    return only && (l.type === "media" || l.type === "shape" || l.type === "overlay") ? [] : [l];
+    return only && !caption.has(id) ? [] : [l];
   };
-  const out: ResolvedTimeline = { ...t, scenes: t.scenes.map((s) => ({ ...s, layers: s.layers.flatMap(layer), ...(only ? { background: "#000000", effects: [] } : {}) })) };
+  // Emptied layers leave a gap in the numbering, so stage layers are looked up by the path of this timeline.
+  const out: ResolvedTimeline = { ...t, scenes: t.scenes.map((s) => ({ ...s, layers: s.layers.flatMap((l, i) => layer(l, `${s.id}/${i}`)), ...(only ? { background: "#000000", effects: [] } : {}) })) };
   delete out.audio;
   if (only) { delete out.look; delete out.hud; Object.assign(out, { overlays: [], effects: [], output: { ...t.output, background: "#000000" } }); }
   return out;
 }
 
-async function smallFilm(ctx: FilmContext, only: boolean, tools: ToolPaths): Promise<string> {
-  const t = strip(ctx.loaded.resolved, only);
-  const hash = timelineHash(t); const name = only ? "letters" : "bare";
+async function smallFilm(ctx: FilmContext, caption: Caption, only: boolean, tools: ToolPaths): Promise<string> {
+  const source = ctx.loaded.resolved;
+  const t = strip(source, caption, only);
+  // "scenes.2.layers.1" of the stripped film → the caption nodes of that layer in the real one.
+  const kept = source.scenes.map((s) => s.layers.flatMap((_, i) => (only && !caption.has(`${s.id}/${i}`) ? [] : [`${s.id}/${i}`])));
+  const nodesAt = (path: string | undefined): Set<string> => { const m = /^scenes\.(\d+)\.layers\.(\d+)$/.exec(path ?? ""); return (m && caption.get(kept[Number(m[1])]?.[Number(m[2])] ?? "")) || new Set(); };
+  const mapStage: MapStage = (spec, path) => (only ? lettersOnly(spec, nodesAt(path)) : hide(spec, (n) => nodesAt(path).has(n.key)));
+  const hash = hashJson({ cut: timelineHash(t), nodes: [...caption].map(([id, keys]) => [id, [...keys].sort()]) }); const name = only ? "letters" : "bare";
   const workDir = join(cacheDir("work"), `${hash.slice(0, 16)}-${name}`);
   await mkdir(workDir, { recursive: true });
   const plan = compileTimeline(t, { profile: "proxy", output: applyProfile(timelineOutput(t), "proxy"), workDir, ffmpeg: await probeFfmpeg({ tools }), ffprobe: tools.ffprobe, timelineHash: hash,
-    timelinePath: ctx.loaded.path, textBackend: "raster", mapStage: only ? onlyWords : withoutWords });
+    timelinePath: ctx.loaded.path, textBackend: "raster", mapStage });
   const out = join(workDir, `${name}.mp4`);
   await renderPlan(plan, { out });
   return out;
+}
+
+/** Another text lying across a word makes both unreadable, whatever the pixels say. */
+function overlapped(word: ReadableText, list: ReadableText[], caption: Caption): boolean {
+  return list.some((t) => {
+    if (caption.get(t.layer)?.has(t.node)) return false;
+    // Text boxes carry line spacing above and below; compare the middle, where the letters are.
+    const top = (b: ReadableText): number => b.y + b.height * 0.25; const bottom = (b: ReadableText): number => b.y + b.height * 0.8;
+    const w = Math.min(t.x + t.width, word.x + word.width) - Math.max(t.x, word.x); const h = Math.min(bottom(t), bottom(word)) - Math.max(top(t), top(word));
+    return w > 0 && h > 0 && w * h > 0.1 * word.width * (bottom(word) - top(word));
+  });
 }
 
 interface Box { x: number; y: number; w: number; h: number }
@@ -87,16 +114,21 @@ export async function readWords(ctx: FilmContext, video: string, frames: number,
   const wanted = ctx.shots.flatMap((view) => ([["caption", view.shot.caption, view.caption], ["label", view.shot.truth.label, view.label]] as const)
     .flatMap(([what, text, window]) => (text && window ? [{ view, what, text }] : [])));
   if (!wanted.length) return [];
-  const [bare, letters] = await Promise.all([smallFilm(ctx, false, tools), smallFilm(ctx, true, tools)]);
+  const caption: Caption = new Map();
+  const spelled = wanted.map(({ view, text }) => {
+    const at: { frame: number; texts: ReadableText[] }[] = []; const { step } = ctx.text;
+    for (let f = Math.ceil(view.fromFrame / step) * step; f < Math.min(view.toFrame, frames); f += step) at.push({ frame: f, texts: carriers(ctx.text.frames.get(f) ?? [], text) ?? [] });
+    for (const t of at.flatMap((a) => a.texts)) for (const node of t.nodes ?? [t.node]) (caption.get(t.layer) ?? caption.set(t.layer, new Set()).get(t.layer)!).add(node);
+    return at;
+  });
+  const [bare, letters] = await Promise.all([smallFilm(ctx, caption, false, tools), smallFilm(ctx, caption, true, tools)]);
   const t = ctx.loaded.resolved;
   // Long side 960 px: half of a 1920 film, the size of the small renders.
   const k = Math.min(1, SIDE / Math.max(t.width, t.height)); const W = Math.round(t.width * k / 2) * 2; const H = Math.round(t.height * k / 2) * 2;
   const { step } = ctx.text; const unit = pxPerPt(ctx.project.target) * t.width / ctx.project.target.output.width;
   const readings: WordsReading[] = [];
-  for (const { view, what, text } of wanted) {
-    const start = Math.ceil(view.fromFrame / step) * step; const end = Math.min(view.toFrame, frames);
-    const at: { frame: number; texts: ReadableText[] }[] = [];
-    for (let f = start; f < end; f += step) at.push({ frame: f, texts: carriers(ctx.text.frames.get(f) ?? [], text) ?? [] });
+  for (const [n, { view, what, text }] of wanted.entries()) {
+    const at = spelled[n]!; const start = at[0]?.frame ?? 0;
     const used = at.flatMap((a) => a.texts);
     const pad = 2;
     const area: Box = { x: Math.max(0, Math.floor(Math.min(...used.map((b) => b.x)) * k) - pad), y: Math.max(0, Math.floor(Math.min(...used.map((b) => b.y)) * k) - pad), w: 0, h: 0 };
@@ -116,10 +148,11 @@ export async function readWords(ctx: FilmContext, video: string, frames: number,
     };
     let run = 0; let longest = 0; const contrasts: number[] = [];
     at.forEach(({ texts }, i) => {
+      const crowded = texts.some((word) => overlapped(word, ctx.text.frames.get(at[i]!.frame) ?? [], caption));
       const parts = texts.map((b) => readInk(cut(film, i, b), cut(clean, i, b), cut(mask, i, b)));
       // The weakest word decides.
       const contrast = Math.min(...parts.map((p) => p.contrast));
-      const there = parts.length > 0 && parts.every((p) => p.seen >= SEEN);
+      const there = parts.length > 0 && !crowded && parts.every((p) => p.seen >= SEEN);
       if (there) contrasts.push(contrast);
       run = there && contrast >= needsContrast ? run + 1 : 0; longest = Math.max(longest, run);
     });

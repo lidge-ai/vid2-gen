@@ -49,10 +49,10 @@ a basis (`declared`, `timeline`, `measured`). Missing evidence is `not_run`, nev
 
 - Text is sampled ten times a second: text layers from the end of their entrance, stage-family layers from the compiled scene at 90 %
   opacity. Words do not count during a scene transition or under half opacity, and a caption is readable while all its whole words are.
-- `ship` looks for the letters (`src/film/visible.ts`). It renders two half-size films, one without any words and one with only the words in
-  white on black. Where the second shows a letter, the delivered film must differ from the first. That needs 60 % of the pixels of every word,
+- `ship` looks for the letters (`src/film/visible.ts`). It renders two half-size films, one without the captions' and labels' letters and one with only those letters,
+  whole, unclipped and white on black. Where the second shows a letter, the delivered film must differ from the first. That needs 60 % of the pixels of every word,
   enough contrast, and an unbroken stretch as long as the caption takes to read. Cards and pills stay in both renders, so words are judged
-  against what they sit on.
+  against what they sit on; another text across a word counts as covering it.
 - `ship` calls `runQa` for the file itself and adds opening detail, still stretches (no cell of a 160 px grey frame moves), whole-frame
   flashes, and the accents in the delivered sound.
 - `qa/ship.json` records SHA-256 of the manifest, video, score and cue sheet, and the cut's content hash. The render record

@@ -95,6 +95,8 @@ export async function shipFilm(project: Project): Promise<ShipReport> {
   const { ctx, checks } = await staticChecks(project);
   const video = project.at(film.output);
   const report = project.at(film.report);
+  // A run that dies half way must not leave the last result standing.
+  await rm(report, { force: true });
   const evidence = join(dirname(report), basename(video).replace(/\.\w+$/, ""));
   const ready = ctx !== null && existsSync(video);
   const artifacts: Record<string, string> = {};

@@ -1,7 +1,7 @@
 /** A film project folder: film.json and the files it names. */
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { dirname, isAbsolute, join, normalize, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, normalize, relative, resolve, sep } from "node:path";
 import { randomUUID } from "node:crypto";
 import { Vid2Error } from "../shared/index.ts";
 import { FilmSchema } from "./schema.ts";
@@ -69,8 +69,9 @@ export function writtenFiles(film: Film): string[] {
 /** The timeline may read files nobody listed as assets; nothing is written over those either. */
 export function refuseOverwrite(project: Project, inputs: string[]): void {
   const { score } = project.film;
-  const read = new Set(inputs.map((file) => file.toLowerCase()));
-  const clash = writtenFiles(project.film).find((file) => read.has(project.at(file).toLowerCase()) && !(score.engine !== "none" && file === score.cues));
+  // An input may be a folder (a capture session); nothing is written into it either.
+  const read = [...inputs, ...project.film.assets.filter((a) => a.origin !== "music2" && !/^(user|generated):/.test(a.path)).map((a) => project.at(a.path))].map((file) => file.toLowerCase());
+  const clash = writtenFiles(project.film).find((file) => { const path = project.at(file).toLowerCase(); return read.some((r) => path === r || path.startsWith(r + sep)) && !(score.engine !== "none" && file === score.cues); });
   if (clash) throw new Vid2Error("E_INPUT", `${clash} is a source of this film and would be overwritten`, { fix: "give output and report their own paths" });
 }
 

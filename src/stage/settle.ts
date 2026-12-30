@@ -3,7 +3,9 @@
  * colour animation (accent decay, reading highlight) has finished — transitional colours are intentional and not measured.
  */
 import { fpsValue } from "../shared/index.ts";
-import { frameItems } from "./scene.ts";
+import { measureText } from "./raster.ts";
+import { evaluateTextNode, frameItems } from "./scene.ts";
+import type { DrawItem } from "./scene.ts";
 import { SpriteCache } from "./sprites.ts";
 import { indexTracks, nodeAt } from "./tracks.ts";
 import type { StageSpec } from "./types.ts";
@@ -37,9 +39,17 @@ export function settledTextBoxes(spec: StageSpec): TextBox[] {
   return [...found.values()];
 }
 
-export interface VisibleText { text: string; x: number; y: number; width: number; height: number; size: number; color: string; font: string }
+export interface VisibleText { node: string; text: string; x: number; y: number; width: number; height: number; size: number; color: string; font: string }
 
-/** Every fully visible text node (opacity >= 0.9) at one stage frame, in declaration order. */
+/** How large a node is drawn after every group and its own squash; 0 when mirrored, which nobody reads. */
+function drawnScale(item: DrawItem): number {
+  const v = item.layers[0]?.variants[0];
+  if (!v) return 0;
+  const [a, b, c, d] = v.matrix;
+  return a * d - b * c <= 0 ? 0 : Math.min(Math.hypot(a, b), Math.hypot(c, d)) * v.sprite.scale;
+}
+
+/** Every word of the visible text nodes (opacity >= 0.9) at the given stage frames, with only the letters revealed so far. */
 export function visibleTexts(spec: StageSpec, frames: readonly number[]): Map<number, VisibleText[]> {
   const index = indexTracks(spec.tracks);
   const sprites = new SpriteCache();
@@ -50,11 +60,27 @@ export function visibleTexts(spec: StageSpec, frames: readonly number[]): Map<nu
     out.set(f, texts.flatMap((node) => {
       const item = items.get(node.key);
       if (!item?.rect || item.opacity < 0.9) return [];
-      const now = nodeAt(node, index, f, spec.fps);
-      if (now.kind !== "text") return [];
-      const r = item.rect;
-      return [{ text: now.text, x: r.x0, y: r.y0, width: r.x1 - r.x0, height: r.y1 - r.y0, size: now.size * now.scale, color: now.color, font: now.font }];
+      const now = evaluateTextNode(nodeAt(node, index, f, spec.fps), f);
+      const scale = drawnScale(item);
+      if (now.kind !== "text" || scale === 0) return [];
+      const glyphs = [...now.text]; const shown = glyphs.slice(0, now.reveal === undefined ? undefined : Math.max(0, Math.floor(now.reveal)));
+      const { advances } = measureText(now.font, now.text, now.size, now.letterSpacing);
+      const total = advances.at(-1) || 1; const r = item.rect; const width = r.x1 - r.x0;
+      return wordSpans(shown).map(({ text, from, to }) => ({ node: node.key, text, x: r.x0 + width * advances[from]! / total, y: r.y0, width: width * (advances[to]! - advances[from]!) / total, height: r.y1 - r.y0,
+        size: now.size * scale, color: now.color, font: now.font }));
     }));
+  }
+  return out;
+}
+
+/** Words of a line with their glyph range [from, to). */
+export function wordSpans(glyphs: string[]): { text: string; from: number; to: number }[] {
+  const out: { text: string; from: number; to: number }[] = [];
+  let from = -1;
+  for (let i = 0; i <= glyphs.length; i++) {
+    const blank = i === glyphs.length || /^\s$/u.test(glyphs[i]!);
+    if (!blank && from < 0) from = i;
+    if (blank && from >= 0) { out.push({ text: glyphs.slice(from, i).join(""), from, to: i }); from = -1; }
   }
   return out;
 }

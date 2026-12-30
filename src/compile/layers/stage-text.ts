@@ -5,6 +5,7 @@ import type { VisibleText } from "../../stage/settle.ts";
 import type { ResolvedLayer, ResolvedTimeline } from "../../timeline/index.ts";
 import { GraphBuilder } from "../graph.ts";
 import type { BuildContext, StageRender } from "../ir.ts";
+import { hudRenders } from "./hud.ts";
 import { STAGE_FAMILY, compositeLayers, inputRegistry } from "../segment.ts";
 
 export interface StageTextBox { absoluteFrame: number; x: number; y: number; width: number; height: number; color: string; size: number; sceneId: string }
@@ -32,6 +33,18 @@ export function stageTextBoxes(t: ResolvedTimeline): StageTextBox[] {
 }
 
 export interface StageTextSample { sceneId: string; layerIndex: number; absoluteFrame: number; texts: VisibleText[] }
+
+/** HUD text on absolute frames; it lies over everything else. */
+export function hudTextSamples(t: ResolvedTimeline, step: number): { absoluteFrame: number; texts: VisibleText[] }[] {
+  const { hud } = t;
+  if (!hud) return [];
+  const renders = hudRenders(hud, t, measureContext(t, t.scenes[0]!, new Map()), t.totalSeconds + 1);
+  return renders.flatMap(({ spec }) => {
+    const frames: number[] = [];
+    for (let f = 0; f < spec.frames; f++) if ((hud.startFrame + f) % step === 0) frames.push(f);
+    return [...visibleTexts(spec, frames)].map(([f, texts]) => ({ absoluteFrame: hud.startFrame + f, texts }));
+  });
+}
 
 /** Stage-family text that is readable at every `step`-th frame of its layer. */
 export function stageTextSamples(t: ResolvedTimeline, step: number): StageTextSample[] {

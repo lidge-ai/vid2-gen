@@ -75,7 +75,7 @@ export interface BuildContext {
   /** Stage events converted to absolute output frames (040 auto SFX). */
   stageEvents?: AbsoluteStageEvent[] | undefined;
   /** Rewrites every stage spec before it is registered: vid2 film ship renders a film without its words, or only its words. */
-  mapStage?: ((spec: StageSpec) => StageSpec) | undefined;
+  mapStage?: ((spec: StageSpec, layerPath: string | undefined) => StageSpec) | undefined;
 }
 
 /** A stage clip the runner materializes before any dependent segment: FFV1 bgra Matroska at the segment's internal rate. */

@@ -34,19 +34,19 @@ so it can be seen; the true angle is about a quarter of a degree. The grid is Fe
 |---|---|---|
 | 1 | question | Readable on frame 0. The 28th tears off and leaves an unprinted 29. |
 | 2-3 | piece | The calendar stops at 365 on a hit. The planet's last stretch and the red strip grow together. |
-| 4-5 | stack | Strips land on beats 3, 4 and 1, each on a higher note. Beat 4 of bar 5 is silent and the square rises. |
-| 6-7 | answer | The square lands within three frames of the drop and pushes March along by one day. Then nothing moves. |
-| 8 | end | The same square fills the page under the claim. |
+| 4-5 | stack | Strips land on beats 3, 4 and 1, each on a higher note. On beat 3 of bar 5 the page turns to an ordinary February. Beat 4 is silent: March moves along and leaves a gap. |
+| 6-7 | answer | The square lands in the gap exactly on the drop. The page rests for a second and a half, then drifts towards the 29th. |
+| 8 | end | The square grows from where the drift left it to fill the page. The last chord fades to silence. |
 
 `day()` and `strip()` in `build-timeline.mjs` draw the square in every shot, so its proportions cannot drift. Red means leftover time
 and is used for nothing else. Captions have their own layer, first in each scene, so the caption check does not confuse them with the
 numbers in the drawing.
 
-`music/song.json` started as the score vid2 composed from the shot list and was then edited: no snare roll under the orbit, a rising note
-for each strip, a second chord bar, and chords that enter only at the drop. Its cues are unchanged. `vid2 film score . --recompose` would
-replace those edits.
+`music/song.json` is the score vid2 composed from the shot list, then edited: no snare roll under the orbit, a rising note for each strip,
+chords only from the drop, and a last chord that rings out. Its cues are unchanged. `vid2 film score . --recompose` would replace those edits.
 
-`qa/film/qa.json` notes that 4.2 seconds of the answer stand still. That is the hold on the result.
+C5 warns that some texts sit where apps put buttons. Those are the calendar dates and page-sized numbers, which are drawings; the captions
+and the two measurements stay inside the safe area.
 
 Rozha One is by Indian Type Foundry, under the [SIL Open Font License 1.1](https://github.com/google/fonts/blob/4d42699bf090b45aecf174fdf5f1c26ec46e80fc/ofl/rozhaone/OFL.txt).
 It is downloaded, not included. Geist is bundled with vid2.

@@ -16,7 +16,7 @@
 | C4 safe area | caption under the platform's buttons | faces and products there |
 | C5 other text (warning) | under 9 pt, or where the platform puts buttons | drawings |
 | C7 letters | the font has no shape for a character, so it would draw an empty box | |
-| C8 visible words | the letters do not stand out from the picture behind them for long enough: covered, transparent, the colour of their card, or under 4.5:1 contrast (3:1 from 18 pt) | text that is neither caption nor label; other text lying over the caption |
+| C8 visible words | the letters do not stand out from the picture behind them for long enough: covered, transparent, the colour of their card, under another text, or under 4.5:1 contrast (3:1 from 18 pt) | text that is neither caption nor label |
 | C6 voice | a spoken line over a shot without a caption | whether they say the same |
 | D1 kind of picture | the shot's `truth.kind` contradicts its sources | a recording of something staged |
 | D2 speed | footage plays faster than declared; `sourceSpeed` declares speed-up already in the file | undeclared speed-up inside the file |

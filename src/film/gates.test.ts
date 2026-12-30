@@ -50,6 +50,7 @@ const broken: [string, string, RegExp, (f: Json, t: Json) => void][] = [
   ["C1", "a caption that only exists while its scene slides in", /never appears complete|needs/, (_f, t) => { t["scenes"][0].duration = "3s"; t["scenes"][0].transition = { type: "slideleft", duration: "1s" }; layer(t, 1).end = "1s"; }],
   ["C2", "a caption that flashes by", /needs 0\.\d s/, (_f, t) => { layer(t, 2).end = "0.5s"; }],
   ["C3", "a caption too small for a phone", /needs 14 pt/, (_f, t) => { layer(t, 1).size = 50; }],
+  ["C3", "a caption shrunk by its group", /needs 14 pt/, (_f, t) => { t["scenes"][1].layers[1] = { type: "stage", nodes: [{ kind: "group", key: "g", x: 200, y: 400, scale: 0.2 }, { kind: "text", key: "t", parent: "g", text: "Any table works", size: 110, anchorX: 0, color: "#1D1B18" }] }; }],
   ["C4", "a caption under the platform's buttons", /safe area/, (_f, t) => { layer(t, 1).x = 10; }],
   ["C4", "a long caption that wraps past the bottom", /safe area/, (f, t) => { const long = "Any table with rows and columns works here at once"; f["shots"][1].caption = long; Object.assign(layer(t, 1), { text: long, y: 980, maxWidth: 700 }); }],
   ["C5", "other text under the buttons", /sit where the platform puts buttons/, (_f, t) => { t["scenes"][0].layers.push({ type: "text", text: "edge note", size: 60, x: 5, y: 20, align: "left", animation: "none" }); }],

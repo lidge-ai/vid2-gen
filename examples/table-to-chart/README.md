@@ -18,8 +18,6 @@ vid2 film ship --render
 
 The film is `out/film.mp4`. Look at `qa/film/contact.png` and the phone-size stills in `qa/film/phone` before you call it done.
 
-- Delete `page.vid2cap` before you record again.
-
 ## How it is built
 
 | Shot | Bars | Picture | Sound |
@@ -27,18 +25,19 @@ The film is `out/film.mp4`. Look at `qa/film/contact.png` and the phone-size sti
 | hook | 1 | The finished chart, a pointer crossing the bars | Keys and hats, no kick |
 | table | 1 | The plain table, picked up with one click | Kick enters |
 | paste | 1 | The empty box, then the pasted rows | Music stops for the last beat; one key sound |
-| chart | 2 | The bars rise and stay | Drop |
+| chart | 2 | The bars rise and hold; the pointer comes in to the tallest | Drop |
 | close | 1 | The tallest bar and its number | Third chord |
-| again | 2 | A second table, one camera move to the chart, which redraws | Hit on the redraw |
-| end | 1 | The command to try it | Last chord rings out |
+| again | 2 | A second table replaces the first, then a cut to the chart, which redraws | Hit on the cut |
+| end | 1 | The command to try it | Last chord decays to silence |
 
 `film.json` holds the plan, and `BIBLE.md` is the same plan as a page to read. Every picture of the page comes from one recording at real
 speed. The page waits 0.43 s after a paste before it draws, which is why the paste sits on the beat before the drop: at 120 bpm that beat
-lasts 0.5 s. The pointer is drawn by a step in `page.steps.json` that follows the recorded mouse, because a browser recording has none.
+lasts 0.5 s. The pointer is drawn by a step in `page.steps.json` that follows the recorded mouse, because a browser recording has none. The same
+step makes the text caret blink in the empty box and hides it after a paste, because the recording browser draws a still one.
 
 ## Make it yours
 
-- **Another page:** replace `site/`, then rewrite `page.steps.json`. Keep the marks `paste-1` and `paste-2` on the moments that matter;
+- **Another page:** replace `site/`, then rewrite `page.steps.json`. Keep the marks `sweep`, `paste-1` and `paste-2` on the moments that matter;
   the shots are cut from them.
 - **Another framing:** the page is recorded at 3x, so the `camera` zoom in `timeline.json` can go to about 4 before it softens.
 - **Other music:** edit `music/song.json`, then run `vid2 film score` and `vid2 film sync`.

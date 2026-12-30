@@ -25,7 +25,7 @@
     {"id":"piece","bars":2,"role":"build","patterns":{"snare":null,"bass":null,"roll":null,"melody":"<[d4 ~ ~ ~ f4 ~ ~ ~ d4 ~ ~ ~ f4 ~ ~ ~] [a4@6 ~ ~ g4@4 ~ ~ ~ ~]>","chords":null}},
     {"id":"stack","bars":2,"role":"build","patterns":{"kick":"<[bd ~ ~ ~ ~ ~ ~ ~ bd ~ bd ~ bd ~ ~ ~] [bd ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~]>","snare":null,"hats":"<[hh ~ hh ~ hh ~ hh ~ hh ~ hh ~ ~ ~ ~ ~] ~>","bass":null,"roll":"<~ [sd ~ ~ ~ sd ~ ~ ~ sd ~ sd ~ ~ ~ ~ ~]>","melody":"<[d4 ~ ~ ~ ~ ~ ~ ~ f4 ~ ~ ~ a4 ~ ~ ~] [d5@8 ~ ~ ~ ~ ~ ~ ~ ~]>","chords":null}},
     {"id":"answer","bars":2,"role":"hook","patterns":{"kick":"<[bd ~ ~ bd ~ ~ ~ ~ ~ ~ bd ~ ~ ~ ~ ~] [bd ~ ~ ~ ~ ~ ~ bd ~ ~ bd ~ ~ ~ ~ ~]>"}},
-    {"id":"end","bars":1,"role":"outro","patterns":{"kick":"bd@9 ~@7","snare":null,"hats":null,"bass":"d2@14 ~@2","melody":"d4@14 ~@2","chords":null}}
+    {"id":"end","bars":1,"role":"outro","patterns":{"kick":"bd@9 ~@7","snare":null,"hats":null,"bass":"d2","melody":"[d3,a3,d4]","chords":null}}
   ],
   "arrangement": [{"section":"question"},{"section":"piece"},{"section":"stack"},{"section":"answer"},{"section":"end"}],
   "cues": {"markers":[{"id":"page-365","kind":"hit","bar":3,"beat":1},{"id":"strip-2","kind":"hit","bar":4,"beat":3},{"id":"strip-3","kind":"hit","bar":4,"beat":4},{"id":"strip-4","kind":"hit","bar":5,"beat":1},{"id":"stack-rise","kind":"riser","bar":6,"beat":1},{"id":"answer-drop","kind":"drop","bar":6,"beat":1},{"id":"end-hit","kind":"hit","bar":8,"beat":1}],"silences":[{"id":"stack-breath","bar":5,"beat":4,"beats":1}]}

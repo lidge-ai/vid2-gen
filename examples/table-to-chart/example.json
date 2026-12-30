@@ -53,8 +53,7 @@
   ],
   "steps": [
     {
-      "run": "vid2 capture web --serve site --steps page.steps.json --size 1600x726 --scale 3 --out page",
-      "note": "Delete page.vid2cap before recording again."
+      "run": "vid2 capture web --serve site --steps page.steps.json --size 1600x726 --scale 3 --out page"
     },
     {
       "run": "vid2 film score"

@@ -14,9 +14,9 @@
   },
   "direction": {
     "look": "paper: a tear-off wall calendar and an almanac orbit plate. Cool newsprint, blue-black ink, one slate tint, and calendar red for the leftover time only: the red-letter day.",
-    "type": "Rozha One, a fat face like the numerals on tear-off calendars, for captions (118 px, centred at the top of the safe area) and all calendar numbers. Geist SemiBold for measurements and weekday letters.",
-    "motion": "Things behave like paper and stone: pages tear off and fall, strips drop and stop, the planet runs on rails. Entrances take a quarter second or less. After the drop only March moves, then the page holds.",
-    "sound": "boom_bap: a ticking hat and a few keys at first; every strip lands on its own rising note; the last beat before the payoff is silent; drums, bass and chords arrive together when the 29th lands.",
+    "type": "Rozha One, a fat face like the numerals on tear-off calendars, for captions (118 px, centred at the top of the safe area) and large numbers. Geist SemiBold for measurements, weekdays and the small dates, where Rozha's hairlines would break up on a phone.",
+    "motion": "Things behave like paper and stone: pages tear off and fall, strips drop and stop, the planet runs on rails. Captions are complete on the first frame of a shot. After the drop the page rests for about a second and a half, then drifts until the 29th is where the closing page needs it.",
+    "sound": "boom_bap: a ticking hat and a few keys at first; every strip lands on its own rising note; the last beat before the payoff is silent; drums, bass and chords arrive together when the 29th lands; the last chord fades to silence.",
     "rejected": [
       "A photo-real Earth and Sun: the film is about a calendar, so the orbit is a printed diagram.",
       "Cream paper with a sepia look: it says old, not calendar.",
@@ -75,7 +75,7 @@
       "id": "stack",
       "role": "proof",
       "bars": 2,
-      "purpose": "Three more orbits, three more strips of the same size, each landing on a beat. A thin gap stays open because the sum is 23 h 15 min, not 24.",
+      "purpose": "Three more orbits, three more strips of the same size, each landing on a beat. A thin gap stays open because the sum is 23 h 15 min, not 24. Then the page turns to an ordinary February, and in the silent beat March moves along to make room.",
       "shows": [
         "claim"
       ],
@@ -117,12 +117,12 @@
       "id": "answer",
       "role": "payoff",
       "bars": 2,
-      "purpose": "The square drops into the empty place after the 28th and pushes every day of March along by one. Then the picture holds.",
+      "purpose": "On the drop the square lands in the gap between the 28th and March 1. After a rest the page drifts towards it, into the closing page.",
       "shows": [
         "result"
       ],
       "caption": "February 29 pays it back.",
-      "endState": "The red square sits in the February grid as the 29th, March 1 has moved to Wednesday, and nothing else moves.",
+      "endState": "The red square sits in the February grid as the 29th, between the 28th and March 1, which has moved from Tuesday to Wednesday.",
       "truth": {
         "kind": "graphic"
       },

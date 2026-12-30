@@ -36,7 +36,7 @@ export interface CompileOptions {
   timelinePath?: string;
   /** HUD chunk length in seconds (default 20); tests force 1 to exercise chunking (030 R2-10). */
   hudChunkSeconds?: number;
-  mapStage?: (spec: StageSpec) => StageSpec;
+  mapStage?: (spec: StageSpec, layerPath: string | undefined) => StageSpec;
 }
 
 /** Output settings of a resolved timeline before any profile is applied. */
