@@ -6,6 +6,7 @@ import { writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { tempDir } from "../../tests/helpers.ts";
 import { goodFilm, goodTimeline, writeProject } from "../../tests/film-helpers.ts";
+import { loadContext } from "./context.ts";
 import { checkFilm, loadProject } from "./index.ts";
 
 type Json = ReturnType<typeof goodFilm>;
@@ -114,4 +115,18 @@ void test("an edited song or a swapped score is not the score that was checked",
 void test("written files cannot land on each other, on sources or outside the project", async () => {
   const cases: [string, unknown][] = [["report", "film.json"], ["output", "media/clip.mp4"], ["signoff", "../signoff.json"], ["output", "/tmp/x.mp4"], ["report", "OUT/film.mp4"], ["output", "timeline.json"]];
   for (const [key, value] of cases) await assert.rejects(run((f) => { own(f); f[key] = value; }), /overwrite|outside/, `${key}=${String(value)}`);
+});
+
+void test("a font collection is refused with a way out, not a crash", async () => {
+  const { of, report } = await run((_f, t) => { t["fonts"] = { kr: { path: "media/all.ttc" } }; layer(t, 1).font = "kr"; }, (dir) => { writeFileSync(join(dir, "media/all.ttc"), "ttcf0000"); });
+  assert.equal(report.status, "fail");
+  assert.match(of("E1").detail.join(), /font collections \(\.ttc\) are not supported.*single \.ttf/s);
+});
+
+void test("HUD words are part of what is on screen", async () => {
+  const film = goodFilm(); const timeline = goodTimeline(film);
+  timeline["overlays"] = [{ type: "hud", label: "Any table" }];
+  const dir = writeProject(tempDir("hud"), film, timeline);
+  const { text } = await loadContext(await loadProject(dir, dir));
+  assert.deepEqual(text.frames.get(60)!.filter((t) => t.layer === "hud").map((t) => t.text.toLowerCase()), ["any", "table"]);
 });

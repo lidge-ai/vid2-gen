@@ -114,7 +114,7 @@ jobs:
         with:
           repository: lidge-ai/music2-gen
           # Pinned: move it on purpose, together with any change to the cue sheet.
-          ref: 1f3e757f9cbd588375daeaea625d58e358fba1fa
+          ref: 79d1c3ff45223d4f995c41a11dfa11de0de1b493
           path: .music2
       - uses: oven-sh/setup-bun@v2
         with:
