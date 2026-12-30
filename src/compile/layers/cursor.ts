@@ -85,8 +85,9 @@ function ripples(layer: Media, track: Track, ctx: BuildContext): CursorOverlay[]
     const input = pngInput(png, RIPPLE_SECONDS, ctx);
     const grow = `(0.3+0.7*(1-(1-t/${num(RIPPLE_SECONDS)})*(1-t/${num(RIPPLE_SECONDS)})))`;
     const label = ctx.graph.add([input], ["format=rgba", `fps=${layerRate(ctx)}`,
-      `scale=w=${quoteExpr(`2*trunc(iw*${grow}/2)+2`)}:h=${quoteExpr(`2*trunc(ih*${grow}/2)+2`)}:eval=frame`,
-      `fade=t=out:st=0:d=${num(RIPPLE_SECONDS)}:alpha=1`, `setpts=PTS-STARTPTS+${num(start)}/TB`]);
+      // The fade comes first: ffmpeg 9.1 stops when a filter after the scale meets frames that change size.
+      `fade=t=out:st=0:d=${num(RIPPLE_SECONDS)}:alpha=1`,
+      `scale=w=${quoteExpr(`2*trunc(iw*${grow}/2)+2`)}:h=${quoteExpr(`2*trunc(ih*${grow}/2)+2`)}:eval=frame`, `setpts=PTS-STARTPTS+${num(start)}/TB`]);
     const x = `${num(b.x * ctx.scale)}-overlay_w/2`, y = `${num(b.y * ctx.scale)}-overlay_h/2`;
     const f0 = layer.startFrame + b.frame;
     return { built: { mode: "overlay" as const, label, x, y }, span: { startFrame: f0, endFrame: Math.min(layer.endFrame, f0 + frames) } };
