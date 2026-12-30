@@ -63,7 +63,7 @@ function silenceIssues(log: string, facts: QaFacts): QaIssue[] {
     "confirm the pause is intentional", "warn", { range: [start, ends[i] ?? facts.durationS], threshold: 0.5 }));
 }
 
-function textBox(layer: Extract<ResolvedTimeline["scenes"][number]["layers"][number], { type: "text" }>,
+export function textBox(layer: Extract<ResolvedTimeline["scenes"][number]["layers"][number], { type: "text" }>,
   width: number, height: number, scale: number): { x: number; y: number; w: number; h: number } {
   const w = Math.min((layer.maxWidth ?? layer.text.length * layer.size * 0.55) * scale, width);
   const h = layer.size * 1.2 * scale;

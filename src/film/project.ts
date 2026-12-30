@@ -1,0 +1,60 @@
+/** A film project folder: film.json and the files it names. */
+import { existsSync } from "node:fs";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { randomUUID } from "node:crypto";
+import { Vid2Error } from "../shared/index.ts";
+import { FilmSchema } from "./schema.ts";
+import type { Film } from "./schema.ts";
+import { targetById } from "./catalog.ts";
+import type { Target } from "./catalog.ts";
+
+export const FILM_FILE = "film.json";
+export interface Project { dir: string; path: string; film: Film; target: Target; at(file: string): string }
+
+export async function readJson(path: string, what: string): Promise<unknown> {
+  let raw: string;
+  try { raw = await readFile(path, "utf8"); }
+  catch (cause) { throw new Vid2Error("E_NOT_FOUND", `cannot read ${what}: ${path}`, { cause }); }
+  try { return JSON.parse(raw) as unknown; }
+  catch (cause) { throw new Vid2Error("E_INPUT", `invalid JSON in ${what}: ${path}`, { cause }); }
+}
+
+export async function writeJson(path: string, value: unknown): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  const temp = `${path}.${randomUUID()}.tmp`;
+  await writeFile(temp, `${JSON.stringify(value, null, 2)}\n`);
+  await rename(temp, path);
+}
+
+export function parseFilm(value: unknown, label: string): Film {
+  const parsed = FilmSchema.safeParse(value);
+  if (!parsed.success) throw new Vid2Error("E_SCHEMA", `invalid film manifest: ${label}`, {
+    details: { issues: parsed.error.issues.map(({ path, message }) => ({ path: path.join("."), message })) }, fix: "see structure/film.md or vid2 film schema" });
+  const seen = new Set<string>();
+  for (const id of parsed.data.shots.flatMap((shot) => [shot.id, ...shot.cues.map((c) => `cue ${c.id}`), ...shot.silences.map((s) => `cue ${s.id}`)])) {
+    if (seen.has(id)) throw new Vid2Error("E_SCHEMA", `duplicate id in ${label}: ${id}`);
+    seen.add(id);
+  }
+  return parsed.data;
+}
+
+/** Load a project from its folder or its film.json. */
+export async function loadProject(where: string | undefined, cwd: string): Promise<Project> {
+  const given = resolve(cwd, where ?? ".");
+  const path = given.endsWith(".json") ? given : join(given, FILM_FILE);
+  if (!existsSync(path)) throw new Vid2Error("E_NOT_FOUND", `no film project at ${given}`, { fix: "vid2 film init <dir> creates one" });
+  const film = parseFilm(await readJson(path, "film manifest"), path);
+  const dir = dirname(path);
+  return { dir, path, film, target: targetById(film.target), at: (file) => (isAbsolute(file) ? file : join(dir, file)) };
+}
+
+export const shown = (project: Pick<Project, "dir">, path: string): string => relative(project.dir, path).split("\\").join("/") || ".";
+
+/** Edit film.json as written by its author: defaults stay implicit. */
+export async function editFilm(project: Project, change: (raw: Record<string, unknown>) => void): Promise<void> {
+  const raw = await readJson(project.path, "film manifest") as Record<string, unknown>;
+  change(raw);
+  parseFilm(raw, project.path);
+  await writeJson(project.path, raw);
+}

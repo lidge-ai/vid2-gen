@@ -9,7 +9,7 @@ import type { ResolvedTimeline } from "../../timeline/index.ts";
 import type { CommandResult } from "../output.ts";
 import type { CommandSpec } from "../registry.ts";
 import { planFromTimeline, profileOf } from "./plan-shared.ts";
-import { loadTimeline } from "./timeline-file.ts";
+import { loadTimeline } from "../../pipeline/timeline-file.ts";
 
 function timeFrame(token: string, total: number, resolved: ResolvedTimeline,
   eventFrame?: (name: string) => number): number {

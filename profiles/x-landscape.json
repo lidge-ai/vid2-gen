@@ -1,0 +1,48 @@
+{
+  "id": "x-landscape",
+  "name": "X post, landscape",
+  "useWhen": "Product demos and launches shown mainly in the X feed on desktop and phone.",
+  "output": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "durationS": {
+    "min": 6,
+    "max": 140,
+    "suggested": [
+      12,
+      45
+    ]
+  },
+  "maxFileMb": 512,
+  "phoneWidthPt": 390,
+  "safe": [
+    {
+      "x": 0.05,
+      "y": 0.05,
+      "width": 0.9,
+      "height": 0.9
+    }
+  ],
+  "sound": "optional",
+  "loop": false,
+  "limits": [
+    {
+      "rule": "140 s and 512 MB without Premium",
+      "source": "https://help.x.com/en/using-x/x-videos"
+    },
+    {
+      "rule": "1920x1200 and 40 fps maximum on web upload",
+      "source": "https://help.x.com/en/using-x/x-videos"
+    },
+    {
+      "rule": "H.264 High, AAC LC, 4:2:0",
+      "source": "https://docs.x.com/x-api/media/quickstart/best-practices"
+    }
+  ],
+  "notes": [
+    "Feed video starts by itself and usually without sound, so the film must work muted.",
+    "A landscape video is about 390 pt wide on a phone: 1 pt is 4.9 authored px."
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "x-vertical",
+  "name": "X post, vertical",
+  "useWhen": "A phone recording or a phone-first film for the X feed.",
+  "output": {
+    "width": 720,
+    "height": 1280,
+    "fps": 30
+  },
+  "durationS": {
+    "min": 6,
+    "max": 140,
+    "suggested": [
+      8,
+      30
+    ]
+  },
+  "maxFileMb": 512,
+  "phoneWidthPt": 390,
+  "safe": [
+    {
+      "x": 0.05,
+      "y": 0.06,
+      "width": 0.9,
+      "height": 0.84
+    }
+  ],
+  "sound": "optional",
+  "loop": false,
+  "limits": [
+    {
+      "rule": "720x1280 at 30 fps is the recommended portrait upload; 1080x1920 is over the web height limit",
+      "source": "https://docs.x.com/x-api/media/quickstart/best-practices"
+    },
+    {
+      "rule": "140 s and 512 MB without Premium",
+      "source": "https://help.x.com/en/using-x/x-videos"
+    }
+  ],
+  "notes": [
+    "Captions sit under the picture in the feed; keep the bottom tenth free."
+  ]
+}

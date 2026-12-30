@@ -7,7 +7,7 @@ import { locateTools, probeFfmpeg } from "../../probe/index.ts";
 import { Vid2Error } from "../../shared/index.ts";
 import { resolveTimeline } from "../../timeline/index.ts";
 import type { CommandSpec } from "../registry.ts";
-import { loadTimeline } from "./timeline-file.ts";
+import { loadTimeline } from "../../pipeline/timeline-file.ts";
 
 function numberOption(values: Record<string, unknown>, key: string, positive: boolean): number | undefined {
   const raw = values[key];

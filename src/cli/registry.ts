@@ -19,6 +19,7 @@ import { skill } from "./commands/skill.ts";
 import { init } from "./commands/init.ts";
 import { example } from "./commands/example.ts";
 import { capabilities } from "./commands/capabilities.ts";
+import { film } from "./commands/film.ts";
 
 export interface CommandOption {
   type: "string" | "boolean";
@@ -32,7 +33,7 @@ export interface CommandOption {
 }
 
 /** Top-level help sections, in display order (src/cli/globals.ts GROUPS). */
-export type CommandGroup = "author" | "render" | "media" | "review" | "agent";
+export type CommandGroup = "produce" | "author" | "render" | "media" | "review" | "agent";
 
 export interface RunContext {
   args: string[];
@@ -69,4 +70,4 @@ export function register(spec: CommandSpec): void {
   commands.set(spec.name, spec);
 }
 
-for (const spec of [init, example, schema, validate, resolve, compile, render, preview, capture, audio, assets, probe, qa, analyze, review, doctor, capabilities, skill, version, help]) register(spec);
+for (const spec of [film, init, example, schema, validate, resolve, compile, render, preview, capture, audio, assets, probe, qa, analyze, review, doctor, capabilities, skill, version, help]) register(spec);

@@ -1,0 +1,63 @@
+{
+  "id": "before-after",
+  "name": "Before and after",
+  "useWhen": "The change is easier to feel than to explain.",
+  "avoidWhen": "The before state is a straw man nobody lives with.",
+  "arc": "An honest before, a turn, the same scene after, then a receipt.",
+  "shots": [
+    {
+      "id": "before",
+      "role": "hook",
+      "bars": 2,
+      "section": "intro",
+      "shows": [
+        "problem",
+        "claim"
+      ],
+      "purpose": "The real situation today, no exaggeration."
+    },
+    {
+      "id": "turn",
+      "role": "setup",
+      "bars": 1,
+      "section": "build",
+      "shows": [
+        "product"
+      ],
+      "purpose": "The moment something changes.",
+      "riser": true
+    },
+    {
+      "id": "after",
+      "role": "payoff",
+      "bars": 3,
+      "section": "hook",
+      "shows": [
+        "result"
+      ],
+      "purpose": "The same framing with the new outcome.",
+      "drop": true
+    },
+    {
+      "id": "receipt",
+      "role": "proof",
+      "bars": 2,
+      "section": "groove",
+      "shows": [
+        "result"
+      ],
+      "purpose": "One measured fact or real output that backs it up.",
+      "hit": true
+    },
+    {
+      "id": "end",
+      "role": "endcard",
+      "bars": 1,
+      "section": "outro",
+      "shows": [
+        "brand"
+      ],
+      "purpose": "Name and one next step."
+    }
+  ]
+}

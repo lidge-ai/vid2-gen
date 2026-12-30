@@ -1,0 +1,51 @@
+{
+  "id": "what-changed",
+  "name": "What changed",
+  "useWhen": "A release note or an update for people who already know the product.",
+  "avoidWhen": "New viewers need to learn what the product is.",
+  "arc": "Name the change, show the old way in passing, show the new way properly.",
+  "shots": [
+    {
+      "id": "change",
+      "role": "hook",
+      "bars": 1,
+      "section": "intro",
+      "shows": [
+        "claim"
+      ],
+      "purpose": "The change in one line with its picture."
+    },
+    {
+      "id": "old",
+      "role": "setup",
+      "bars": 1,
+      "section": "build",
+      "shows": [
+        "product"
+      ],
+      "purpose": "How it was, briefly.",
+      "riser": true
+    },
+    {
+      "id": "new",
+      "role": "payoff",
+      "bars": 3,
+      "section": "hook",
+      "shows": [
+        "result"
+      ],
+      "purpose": "The new behaviour from start to finished state.",
+      "drop": true
+    },
+    {
+      "id": "where",
+      "role": "endcard",
+      "bars": 1,
+      "section": "outro",
+      "shows": [
+        "brand"
+      ],
+      "purpose": "Version and where to get it."
+    }
+  ]
+}

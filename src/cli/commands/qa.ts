@@ -5,7 +5,7 @@ import { Vid2Error } from "../../shared/index.ts";
 import { loadCaptures } from "../../capture/index.ts";
 import { resolveTimeline } from "../../timeline/index.ts";
 import type { CommandSpec } from "../registry.ts";
-import { loadTimeline } from "./timeline-file.ts";
+import { loadTimeline } from "../../pipeline/timeline-file.ts";
 
 export const qa: CommandSpec = {
   name: "qa", group: "review",

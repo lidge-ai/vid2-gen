@@ -1,0 +1,72 @@
+{
+  "id": "result-first",
+  "name": "Result first",
+  "useWhen": "A product does one visible thing. The default for demos.",
+  "avoidWhen": "Nothing visible changes on screen.",
+  "arc": "Show the finished result, then the small action that makes it, then let it happen for real.",
+  "shots": [
+    {
+      "id": "hook",
+      "role": "hook",
+      "bars": 1,
+      "section": "intro",
+      "shows": [
+        "result"
+      ],
+      "purpose": "The finished result, large, with the claim in words."
+    },
+    {
+      "id": "ask",
+      "role": "setup",
+      "bars": 1,
+      "section": "build",
+      "shows": [
+        "product"
+      ],
+      "purpose": "The one action the viewer would take."
+    },
+    {
+      "id": "work",
+      "role": "proof",
+      "bars": 2,
+      "section": "build",
+      "shows": [
+        "product"
+      ],
+      "purpose": "The product doing it, cropped to the part that moves.",
+      "riser": true
+    },
+    {
+      "id": "payoff",
+      "role": "payoff",
+      "bars": 3,
+      "section": "hook",
+      "shows": [
+        "result"
+      ],
+      "purpose": "The result arrives and stays long enough to read.",
+      "drop": true
+    },
+    {
+      "id": "detail",
+      "role": "proof",
+      "bars": 2,
+      "section": "groove",
+      "shows": [
+        "result"
+      ],
+      "purpose": "One more look at the same result: a second input or a close-up."
+    },
+    {
+      "id": "end",
+      "role": "endcard",
+      "bars": 1,
+      "section": "outro",
+      "shows": [
+        "brand"
+      ],
+      "purpose": "Name and one next step.",
+      "hit": true
+    }
+  ]
+}
