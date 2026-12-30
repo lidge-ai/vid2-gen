@@ -100,9 +100,49 @@ jobs:
       - run: npm run build
       - run: bun scripts/runtime-smoke.mjs --compare-node
 
+  # The film examples from their published steps: capture, music2 score, render and the ship check, with the real music2-gen.
+  films:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/checkout@v7
+        with:
+          repository: lidge-ai/music2-gen
+          # Pinned: move it on purpose, together with any change to the cue sheet.
+          ref: 1f3e757f9cbd588375daeaea625d58e358fba1fa
+          path: .music2
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .music2/package.json
+      - run: bun install --frozen-lockfile
+        working-directory: .music2
+      - run: cmp schema/cue-sheet.v1.json .music2/schema/cue-sheet.v1.json
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - run: node scripts/film-examples.mjs
+        env:
+          MUSIC2_BIN: ${{ github.workspace }}/.music2/bin/music2.js
+          VID2_HOME: ${{ runner.temp }}/films
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: film-examples
+          path: |
+            ${{ runner.temp }}/films/examples/*/out/film.mp4
+            ${{ runner.temp }}/films/examples/*/qa/ship.json
+            ${{ runner.temp }}/films/examples/*/qa/film/contact.png
+          if-no-files-found: warn
+          retention-days: 7
+
   ci:
     if: always()
-    needs: [checks, test, pack, bun]
+    needs: [checks, test, pack, bun, films]
     runs-on: ubuntu-latest
     steps:
       - name: Require all jobs
@@ -111,4 +151,5 @@ jobs:
           TEST: ${{ needs.test.result }}
           PACK: ${{ needs.pack.result }}
           BUN: ${{ needs.bun.result }}
-        run: test "$CHECKS" = success && test "$TEST" = success && test "$PACK" = success && test "$BUN" = success
+          FILMS: ${{ needs.films.result }}
+        run: test "$CHECKS" = success && test "$TEST" = success && test "$PACK" = success && test "$BUN" = success && test "$FILMS" = success
