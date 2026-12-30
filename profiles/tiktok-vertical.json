@@ -7,6 +7,10 @@
     "height": 1920,
     "fps": 30
   },
+  "fps": [
+    23,
+    60
+  ],
   "durationS": {
     "min": 5,
     "max": 600,
@@ -35,6 +39,10 @@
     }
   ],
   "sound": "expected",
+  "loudness": {
+    "lufs": -14,
+    "truePeak": -1
+  },
   "loop": false,
   "limits": [
     {
@@ -44,6 +52,10 @@
     {
       "rule": "In-feed overlay: top 240, bottom 660, sides 120, right 300 px below y 840",
       "source": "https://ads.tiktok.com/resources/help/article/tiktok-auction-in-feed-ads"
+    },
+    {
+      "rule": "-14 LUFS and -1 dBTP: common practice for social video, not published by the platform",
+      "source": "house"
     }
   ],
   "notes": [

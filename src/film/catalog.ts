@@ -10,6 +10,9 @@ const Text = z.string().min(1);
 const Fraction = z.number().min(0).max(1);
 export const TargetSchema = z.strictObject({
   id: Text, name: Text, useWhen: Text, output: z.strictObject({ width: z.number().int(), height: z.number().int(), fps: z.number().int() }),
+  /** Frame rates the place takes; output.fps is the default. */
+  fps: z.tuple([z.number(), z.number()]),
+  loudness: z.strictObject({ lufs: z.number(), truePeak: z.number() }),
   durationS: z.strictObject({ min: z.number(), max: z.number(), suggested: z.tuple([z.number(), z.number()]) }), maxFileMb: z.number().positive(),
   codecs: z.array(z.enum(["h264", "hevc"])).min(1),
   /** How wide the film appears on a phone, in points; turns authored pixels into reading size. */

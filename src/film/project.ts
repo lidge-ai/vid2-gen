@@ -47,7 +47,8 @@ function pathProblem(film: Film): string | null {
   const written: [string, string][] = [["output", film.output], ["report", film.report], ["signoff", film.signoff], ...(score.engine === "none" ? [] : [["score.plan", score.plan], ["score.cues", score.cues]] as [string, string][]),
     ...(score.engine === "music2" ? [["score.song", score.song], ["score.audio", score.audio]] as [string, string][] : [])];
   const key = (path: string): string => normalize(path).split("\\").join("/").toLowerCase();
-  const taken = new Map([[FILM_FILE, "the manifest"], ["bible.md", "BIBLE.md"], [key(film.timeline), "the timeline"]]);
+  const taken = new Map([[FILM_FILE, "the manifest"], ["bible.md", "BIBLE.md"], [key(film.timeline), "the timeline"], [key(`${film.output}.render.json`), "the render record"]]);
+  if (score.engine === "music2") taken.set(key(`${score.audio}.json`), "the score record");
   if (score.engine === "file") taken.set(key(score.audio), "score.audio");
   for (const [name, path] of written) {
     if (isAbsolute(path) || key(path).startsWith("../") || key(path) === "..") return `${name} ${path} is outside the project folder`;
@@ -57,6 +58,20 @@ function pathProblem(film: Film): string | null {
   }
   const kept = film.assets.find((a) => a.origin !== "music2" && key(a.path) !== key(score.engine === "file" ? score.audio : "") && taken.has(key(a.path)));
   return kept ? `${taken.get(key(kept.path))} would overwrite the asset ${kept.path}` : null;
+}
+
+/** Every file vid2 writes for a film, including the records it keeps beside them. */
+export function writtenFiles(film: Film): string[] {
+  const { score } = film;
+  return [film.output, `${film.output}.render.json`, film.report, film.signoff, ...(score.engine === "none" ? [] : [score.plan, score.cues]), ...(score.engine === "music2" ? [score.song] : [])];
+}
+
+/** The timeline may read files nobody listed as assets; nothing is written over those either. */
+export function refuseOverwrite(project: Project, inputs: string[]): void {
+  const { score } = project.film;
+  const read = new Set(inputs.map((file) => file.toLowerCase()));
+  const clash = writtenFiles(project.film).find((file) => read.has(project.at(file).toLowerCase()) && !(score.engine !== "none" && file === score.cues));
+  if (clash) throw new Vid2Error("E_INPUT", `${clash} is a source of this film and would be overwritten`, { fix: "give output and report their own paths" });
 }
 
 /** Load a project from its folder or its film.json. */

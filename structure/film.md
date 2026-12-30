@@ -49,17 +49,20 @@ a basis (`declared`, `timeline`, `measured`). Missing evidence is `not_run`, nev
 
 - Text is sampled ten times a second: text layers from the end of their entrance, stage-family layers from the compiled scene at 90 %
   opacity. Words do not count during a scene transition or under half opacity, and a caption is readable while all its whole words are.
-- `ship` also compares the delivered frame with the same frame rendered without the caption (`src/film/visible.ts`). Covered, transparent and
-  background-coloured words leave no difference; the rest gives their real contrast.
+- `ship` looks for the letters (`src/film/visible.ts`). It renders two half-size films, one without any words and one with only the words in
+  white on black. Where the second shows a letter, the delivered film must differ from the first. That needs 60 % of the pixels of every word,
+  enough contrast, and an unbroken stretch as long as the caption takes to read. Cards and pills stay in both renders, so words are judged
+  against what they sit on.
 - `ship` calls `runQa` for the file itself and adds opening detail, still stretches (no cell of a 160 px grey frame moves), whole-frame
   flashes, and the accents in the delivered sound.
 - `qa/ship.json` records SHA-256 of the manifest, video, score and cue sheet, and the cut's content hash. The render record
   (`out/film.mp4.render.json`) holds the file's SHA-256 and `cutHash`: the resolved timeline with project-relative paths plus the SHA-256 of
   every input. F1 compares both, so a swapped file or clip fails and a moved project does not. `media/score.wav.json` ties the score to the song
   and cue sheet it was rendered from.
+- Loudness and frame rates come from the target profile, not from the timeline being judged.
 - Timeline waivers belong to `vid2 qa`. Here they excuse only a black pause of up to one second.
-- Paths vid2 writes must be distinct, inside the project, and not a source; `film init` keeps existing files and `film score` refuses to replace a
-  WAV it did not make.
+- Paths vid2 writes must be distinct, inside the project, and not a file the timeline reads; `film init` keeps existing files and `film score` refuses to replace a
+  WAV that is not its own last render.
 
 | Outcome | Exit |
 |---|---:|

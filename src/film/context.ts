@@ -1,6 +1,6 @@
 /** Everything the gates look at, loaded once. */
 import { existsSync } from "node:fs";
-import { loadResolvedTimeline } from "../pipeline/load.ts";
+import { loadResolvedTimeline, timelineInputs } from "../pipeline/load.ts";
 import type { LoadedTimeline } from "../pipeline/load.ts";
 import { isVid2Error } from "../shared/index.ts";
 import type { ResolvedScene } from "../timeline/index.ts";
@@ -9,7 +9,7 @@ import type { CueSheet } from "../score/index.ts";
 import { scoreProblems } from "./receipt.ts";
 import { filmSheet, plannedShots } from "./plan.ts";
 import type { PlannedShot } from "./plan.ts";
-import { readJson } from "./project.ts";
+import { readJson, refuseOverwrite } from "./project.ts";
 import type { Project } from "./project.ts";
 import type { Shot } from "./schema.ts";
 import { captionWindow, readableText } from "./text.ts";
@@ -28,6 +28,7 @@ export async function loadContext(project: Project): Promise<FilmContext> {
   const { film } = project;
   const loaded = await loadResolvedTimeline(project.at(film.timeline), project.dir, "require");
   const t = loaded.resolved;
+  refuseOverwrite(project, timelineInputs(t));
   const fps = t.fps.num / t.fps.den;
   const cues = film.score.engine === "none" ? null : project.at(film.score.cues);
   const sheet = cues && existsSync(cues) ? parseCueSheet(await readJson(cues, "cue sheet"), film.score.engine === "none" ? "" : film.score.cues) : null;

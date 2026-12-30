@@ -16,7 +16,7 @@
 | C4 safe area | caption under the platform's buttons | faces and products there |
 | C5 other text (warning) | under 9 pt, or where the platform puts buttons | drawings |
 | C7 letters | the font has no shape for a character, so it would draw an empty box | |
-| C8 visible words | removing the words from the delivered frame changes nothing, or their contrast is under 4.5:1 (3:1 from 18 pt) | text that is neither caption nor label |
+| C8 visible words | the letters do not stand out from the picture behind them for long enough: covered, transparent, the colour of their card, or under 4.5:1 contrast (3:1 from 18 pt) | text that is neither caption nor label; other text lying over the caption |
 | C6 voice | a spoken line over a shot without a caption | whether they say the same |
 | D1 kind of picture | the shot's `truth.kind` contradicts its sources | a recording of something staged |
 | D2 speed | footage plays faster than declared; `sourceSpeed` declares speed-up already in the file | undeclared speed-up inside the file |
@@ -31,7 +31,7 @@
 | F1 current render | the file is not the one vid2 rendered, the timeline or any input file changed since, or a proxy was delivered | |
 | F2 size and length | wrong frame size, rate, codec, length or file size for the target | |
 | F3 encoding | `vid2 qa` failure: format, frame count, black, sync. A timeline waiver counts only for black up to 1 s | |
-| F4 loudness | off -14 LUFS by more than 1, or no sound where it is expected | whether the mix is pleasant |
+| F4 loudness | more than 1 LU off the target's loudness (-14 LUFS), or no sound where it is expected | whether the mix is pleasant |
 | F5 margins (warning) | text crosses the 5 % margin | |
 | G1 cues | the song's sections, drops, hits or silences differ from the plan, the song or WAV changed since `vid2 film score`, or a film without a score plays music | whether the song is any good |
 | G2 one grid | the timeline uses another beat map or another music file | |

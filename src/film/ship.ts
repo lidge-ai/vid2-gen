@@ -81,7 +81,9 @@ const RenderRecord = z.looseObject({ cutHash: z.string().optional(), outputSha25
 async function renderedFile(ctx: FilmContext, video: string, out: string): Promise<RenderedFile> {
   const tools = locateTools();
   // Waivers are for vid2 qa; here they are shown, not obeyed.
-  const timeline = { ...ctx.loaded.resolved, qa: { waivers: [] } };
+  const { resolved } = ctx.loaded; const { lufs, truePeak } = ctx.project.target.loudness;
+  // The delivery target sets the loudness, not the timeline that is being judged.
+  const timeline = { ...resolved, qa: { waivers: [] }, ...(resolved.audio ? { audio: { ...resolved.audio, loudness: { target: lufs, truePeak } } } : {}) };
   const qa = await runQa({ video, timeline, out, ffmpeg: tools.ffmpeg, ffprobe: tools.ffprobe });
   const record = existsSync(`${video}.render.json`) ? RenderRecord.safeParse(await readJson(`${video}.render.json`, "render record")).data ?? null : null;
   return { bytes: statSync(video).size, qa, cut: await cutHash(ctx.loaded), video: await hashFile(video), record: record && { cut: record.cutHash, sha256: record.outputSha256, profile: record.profile },

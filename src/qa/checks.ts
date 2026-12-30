@@ -1,6 +1,6 @@
 import { num } from "../compile/escape.ts";
 import { measureLoudness } from "../audio/loudness.ts";
-import { runChecked } from "../shared/index.ts";
+import { isVid2Error, runChecked } from "../shared/index.ts";
 import type { ResolvedTimeline } from "../timeline/index.ts";
 import { stageTextBoxes } from "../compile/layers/stage-text.ts";
 import { textLayerBox } from "../compile/layers/text-box.ts";
@@ -113,7 +113,13 @@ async function textIssues(opts: CheckOptions): Promise<QaIssue[]> {
   const scale = opts.facts.width / opts.timeline.width;
   for (const scene of opts.timeline.scenes) for (const layer of scene.layers) {
     if (layer.type !== "text") continue;
-    const measured = textLayerBox(opts.timeline, scene, layer);
+    let measured: ReturnType<typeof textLayerBox>;
+    try { measured = textLayerBox(opts.timeline, scene, layer); }
+    catch (error) {
+      if (!isVid2Error(error) || error.code !== "E_CAPABILITY") throw error;
+      issues.push(issue("text_safe", "TEXT_UNMEASURED", `Text in ${scene.id} was not measured: ${error.message}`, error.fix ?? "use a single font file", "warn", { range: [layer.absoluteStartSeconds, layer.absoluteEndSeconds] }));
+      continue;
+    }
     const box = { x: measured.x * scale, y: measured.y * scale, w: measured.width * scale, h: measured.height * scale };
     const safeX = opts.facts.width * 0.05; const safeY = opts.facts.height * 0.05;
     if (box.x < safeX || box.y < safeY || box.x + box.w > opts.facts.width - safeX || box.y + box.h > opts.facts.height - safeY) {

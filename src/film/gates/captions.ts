@@ -36,8 +36,8 @@ export function measuredCaptionChecks(readings: WordsReading[] | null): FilmChec
   const title = "The words are visible in the picture";
   if (!readings) return [skipped("C8", title, "measured", "not_run", "no rendered film")];
   if (!readings.length) return [skipped("C8", title, "measured", "not_applicable", "no captions or labels")];
-  const bad = readings.filter((r) => !r.visible).map((r) => `shot ${r.shot}: ${r.what} "${r.text}" at ${r.atS} s ${r.ink < 0.02 ? "is covered, transparent or the colour of its background" : `has contrast ${r.contrast}:1, needs ${r.needs}:1`}`);
-  return [check("C8", title, "measured", bad, `${readings.length} samples, lowest contrast ${Math.min(...readings.map((r) => r.contrast))}:1`, { measured: { readings } })];
+  const bad = readings.filter((r) => !r.visible).map((r) => `shot ${r.shot}: ${r.what} "${r.text}" ${r.contrast === 1 ? "cannot be seen: covered, transparent or the colour of its background" : r.contrast < r.needsContrast ? `has contrast ${r.contrast}:1, needs ${r.needsContrast}:1` : `is uncovered for ${r.seenS} s, needs ${r.needsS} s`}`);
+  return [check("C8", title, "measured", bad, `${readings.length} captions and labels stand out long enough, lowest contrast ${Math.min(...readings.map((r) => r.contrast))}:1`, { measured: { readings } })];
 }
 
 export function captionChecks(ctx: FilmContext): FilmCheck[] {

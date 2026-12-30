@@ -46,51 +46,64 @@ const opaque = (color: string): boolean => color.length < 9 || Number.parseInt(c
 const squash = (text: string): string => text.normalize("NFC").toLocaleLowerCase("en-US").replace(/[^\p{L}\p{N}×%$€£₩+]/gu, "");
 export const words = (text: string): string[] => text.split(/\s+/).map(squash).filter(Boolean);
 
-/** Whole words of a layer, plus runs of single-glyph nodes (typed and dropped letters), where spaces are gone. */
-function vocabulary(texts: ReadableText[]): (word: string) => boolean {
-  const whole = new Set<string>(); const runs: string[] = []; let run = "";
-  for (const { text } of texts) {
-    if ([...text.trim()].length === 1) { run += squash(text); whole.add(squash(text)); continue; }
-    if (run) runs.push(run);
-    run = "";
-    for (const word of words(text)) whole.add(word);
+interface Word { word: string; from: ReadableText; glyphs: boolean }
+
+/** A layer's words in reading order: top to bottom, left to right, with single-glyph nodes (typed or dropped letters) joined into runs. */
+function readingOrder(texts: ReadableText[]): Word[] {
+  const rows: ReadableText[][] = [];
+  for (const t of [...texts].sort((a, b) => a.y + a.height / 2 - (b.y + b.height / 2))) {
+    const row = rows.find((r) => Math.abs(r[0]!.y + r[0]!.height / 2 - (t.y + t.height / 2)) < Math.max(r[0]!.size, t.size) * 0.5);
+    if (row) row.push(t); else rows.push([t]);
   }
-  if (run) runs.push(run);
-  return (word) => whole.has(word) || (word.length > 1 && runs.some((r) => r.includes(word)));
+  return rows.flatMap((row) => {
+    const out: Word[] = [];
+    for (const from of row.sort((a, b) => a.x - b.x)) {
+      const last = out.at(-1);
+      if ([...from.text.trim()].length === 1 && last?.glyphs && from.x - (last.from.x + last.from.width) < from.size * 0.5) { last.word += squash(from.text); last.from = span(last.from, from); continue; }
+      const glyph = [...from.text.trim()].length === 1;
+      for (const word of words(from.text)) out.push({ word, from, glyphs: glyph });
+    }
+    return out;
+  });
 }
 
-/** The texts on one frame that carry a word of the caption, or null when a word is missing. Glyph-by-glyph layers join up per layer. */
-function carriers(list: ReadableText[], wanted: string[]): ReadableText[] | null {
+function span(a: ReadableText, b: ReadableText): ReadableText {
+  const x = Math.min(a.x, b.x); const y = Math.min(a.y, b.y);
+  return { ...a, text: a.text + b.text, x, y, width: Math.max(a.x + a.width, b.x + b.width) - x, height: Math.max(a.y + a.height, b.y + b.height) - y };
+}
+
+/**
+ * The texts on one frame that spell the caption, or null. Its words must follow each other without others between them; a caption may continue
+ * in another layer, but not come back to one it left ("here is NOT the chart" does not say "here is the chart").
+ */
+export function carriers(list: ReadableText[], caption: string): ReadableText[] | null {
+  const wanted = words(caption);
+  if (!wanted.length) return null;
   const layers = new Map<string, ReadableText[]>();
   for (const text of list) layers.set(text.layer, [...layers.get(text.layer) ?? [], text]);
-  const joined = [...layers.values()].map((texts) => ({ texts, has: vocabulary(texts) }));
-  // The layer with most of the caption wins, so "a" is not credited to an axis label.
-  const share = (has: (word: string) => boolean): number => wanted.filter(has).length;
-  joined.sort((a, b) => share(b.has) - share(a.has));
-  const used = new Set<ReadableText>();
-  // A drawn "29" next to the caption is not the caption: among several matches, the size most of the caption is set in wins.
-  const sizes = new Map<number, number>();
-  for (const t of joined[0]?.texts ?? []) if (wanted.some((w) => words(t.text).includes(w))) sizes.set(t.size, (sizes.get(t.size) ?? 0) + 1);
-  const usual = [...sizes].sort((a, b) => b[1] - a[1])[0]?.[0];
-  for (const word of wanted) {
-    const layer = joined.find((x) => x.has(word));
-    if (!layer) return null;
-    const direct = layer.texts.filter((x) => words(x.text).includes(word));
-    const same = direct.filter((x) => x.size === usual);
-    for (const text of same.length ? same : direct.length ? direct : layer.texts) used.add(text);
-  }
-  return [...used];
+  const open = [...layers.values()].map(readingOrder);
+  const from = (at: number, left: Word[][]): ReadableText[] | null => {
+    if (at === wanted.length) return [];
+    // Longest run first: the layer that holds the caption wins over an axis label that shares a word with it.
+    const runs = left.flatMap((layer) => layer.map((_, i) => { let n = 0; while (at + n < wanted.length && matches(layer[i + n], wanted[at + n]!)) n++; return { layer, i, n }; })).filter((r) => r.n > 0).sort((a, b) => b.n - a.n);
+    for (const { layer, i, n } of runs) {
+      const rest = from(at + n, left.filter((l) => l !== layer));
+      if (rest) return [...new Set([...layer.slice(i, i + n).map((w) => w.from), ...rest])];
+    }
+    return null;
+  };
+  return from(0, open);
 }
+/** Dropped letters may run into one word ("Pasteatable"); whole words must be equal. */
+const matches = (have: Word | undefined, want: string): boolean => have !== undefined && (have.word === want || (have.glyphs && want.length > 1 && have.word.includes(want)));
 
 /** The longest uninterrupted stretch in which all words are readable inside [fromFrame, toFrame). */
 export function captionWindow(track: TextTrack, caption: string, fromFrame: number, toFrame: number, fps: number): TextWindow | null {
-  const wanted = words(caption);
-  if (!wanted.length) return null;
   let best: TextWindow | null = null;
   let open: { from: number; texts: ReadableText[] } | null = null;
   const first = Math.ceil(fromFrame / track.step) * track.step;
   for (let f = first; f <= toFrame + track.step; f += track.step) {
-    const texts = f < toFrame ? carriers(track.frames.get(f) ?? [], wanted) : null;
+    const texts = f < toFrame ? carriers(track.frames.get(f) ?? [], caption) : null;
     if (texts) { open ??= { from: f, texts }; open.texts = texts; continue; }
     if (open) {
       const end = Math.min(f, toFrame);

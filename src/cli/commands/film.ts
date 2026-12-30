@@ -1,9 +1,9 @@
 /** vid2 film: the production path from a claim to a checked, signed-off film (structure/film.md). */
 import { basename, join, resolve } from "node:path";
 import { z } from "zod";
-import { checkFilm, choiceFor, choices, FilmSchema, filmSheet, initFilm, loadProject, MOODS, NOT_CHECKED, PLACES, plannedShots, recipeById, RECIPES, refreshBible, renderChecks,
+import { checkFilm, choiceFor, choices, FilmSchema, filmSheet, initFilm, loadProject, MOODS, NOT_CHECKED, PLACES, plannedShots, recipeById, RECIPES, refreshBible, refuseOverwrite, renderChecks,
   routeFilm, scoreFilm, shipFilm, shown, signFilm, SUBJECTS, syncFilm, writePlan } from "../../film/index.ts";
-import type { ShipStatus } from "../../film/index.ts";
+import type { Project, ShipStatus } from "../../film/index.ts";
 import { renderPlan } from "../../render/index.ts";
 import { Vid2Error } from "../../shared/errors.ts";
 import type { CommandOption, CommandSpec, RunContext } from "../registry.ts";
@@ -134,8 +134,10 @@ const checkSpec: CommandSpec = {
   },
 };
 
-async function renderFilm(ctx: RunContext, dir: string, timeline: string, out: string): Promise<void> {
-  const { plan, cut } = await planFromTimeline(timeline, dir, "final");
+async function renderFilm(ctx: RunContext, p: Project): Promise<void> {
+  const out = p.at(p.film.output);
+  const { plan, cut, inputs } = await planFromTimeline(p.at(p.film.timeline), p.dir, "final");
+  refuseOverwrite(p, inputs!);
   await renderPlan(plan, { out, cutHash: await cut!(), logger: (e) => { if (!ctx.json && e.message) ctx.stderr.write(`${e.stage}: ${e.message}\n`); } });
 }
 
@@ -146,7 +148,7 @@ const shipSpec: CommandSpec = {
   options: { render: { type: "boolean", description: "Render the final film first" }, signed: { type: "boolean", description: "Also require a current approval by a person" } }, examples: ["vid2 film ship my-film --render", "vid2 film ship my-film --signed"],
   async run(ctx) {
     const p = await project(ctx, "ship");
-    if (ctx.values["render"] === true) await renderFilm(ctx, p.dir, p.at(p.film.timeline), p.at(p.film.output));
+    if (ctx.values["render"] === true) await renderFilm(ctx, p);
     const report = await shipFilm(p);
     const text = [renderChecks(report.checks), `H  Human sign-off: ${report.human.status}`, "", "Not checked by any rule:", ...NOT_CHECKED.map((n) => `- ${n}`), "", `Evidence: ${p.film.report}`].join("\n");
     verdict(report.status, { report }, text, ctx.json);

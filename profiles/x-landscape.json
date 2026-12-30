@@ -7,6 +7,10 @@
     "height": 1080,
     "fps": 30
   },
+  "fps": [
+    23,
+    40
+  ],
   "durationS": {
     "min": 6,
     "max": 140,
@@ -29,6 +33,10 @@
     }
   ],
   "sound": "optional",
+  "loudness": {
+    "lufs": -14,
+    "truePeak": -1
+  },
   "loop": false,
   "limits": [
     {
@@ -42,6 +50,10 @@
     {
       "rule": "H.264 High, AAC LC, 4:2:0",
       "source": "https://docs.x.com/x-api/media/quickstart/best-practices"
+    },
+    {
+      "rule": "-14 LUFS and -1 dBTP: common practice for social video, not published by the platform",
+      "source": "house"
     }
   ],
   "notes": [

@@ -76,6 +76,7 @@
     "test": "node scripts/test.mjs",
     "test:unit": "node scripts/test.mjs --unit",
     "test:e2e": "node scripts/test.mjs --e2e",
+    "test:films": "node --test --test-timeout=900000 tests/films/*.test.ts",
     "schema:json": "node scripts/schema-json.mjs",
     "privacy:scan": "node scripts/privacy-scan.mjs",
     "prepack": "npm run build",

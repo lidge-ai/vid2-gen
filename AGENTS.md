@@ -38,6 +38,7 @@ npm run lint
 npm run build
 npm test
 npm run privacy:scan
+npm run test:films      # renders films that must fail the ship check; needed when src/film, src/score or src/compile changes
 ```
 
 Run focused `node --test <file>` while iterating. The test runner creates an isolated `VID2_HOME`; CI requires ffmpeg and runs the package-install smoke test separately.

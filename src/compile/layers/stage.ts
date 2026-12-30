@@ -75,8 +75,9 @@ export function stageCompositeSpan(layer: { startFrame: number; endFrame: number
 }
 
 /** Register a compiled spec and composite its clip over the layer span. */
-export function placeStage(spec: StageSpec, layer: { startFrame: number; startSeconds: number; absoluteStartFrame: number }, ctx: BuildContext): LayerOutput {
+export function placeStage(authored: StageSpec, layer: { startFrame: number; startSeconds: number; absoluteStartFrame: number }, ctx: BuildContext): LayerOutput {
   if (!ctx.stages) throw new Vid2Error("E_INTERNAL", "stage layers need a plan stage collector");
+  const spec = ctx.mapStage?.(authored) ?? authored;
   const hash = hashJson(spec);
   const id = `stage-${hash.slice(0, 16)}`;
   const out = join(ctx.workDir, `${id}.mkv`);

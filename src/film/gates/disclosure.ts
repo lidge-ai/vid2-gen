@@ -4,10 +4,10 @@ import { pxPerPt } from "../catalog.ts";
 import { check, skipped } from "../report.ts";
 import { safeShare, scaleText } from "./captions.ts";
 import type { FilmCheck } from "../report.ts";
+import { LABEL_S } from "../visible.ts";
 import type { Shot } from "../schema.ts";
 
 const LABEL_PT = 9;
-const LABEL_S = 1;
 /** Words that tell a viewer what they are looking at. Matching is by word, so "Simulated screens" and "화면 재현" both work. */
 const SAYS: Record<"speed" | "recreated" | "simulated" | "generated", RegExp> = {
   speed: /\d+(\.\d+)?\s*[x×]|sped|speed|time-?lapse|faster|배속|빨리/i,
@@ -21,9 +21,11 @@ type Shown = { type: string; speed: number };
 function mediaOf(view: ShotView, ctx: FilmContext): Shown[] {
   const { sources, overlays } = ctx.loaded.authored;
   const by = (id: string, speed = 1): Shown[] => (Object.hasOwn(sources, id) && sources[id]!.type !== "color" ? [{ type: sources[id]!.type, speed }] : []);
-  const wide = overlays.flatMap((o) => (o.type === "overlay" ? by(o.source) : []));
+  // A light leak or grain blended over the film is a finish, not footage of anything.
+  const solid = (o: { blend: string; opacity: number }): boolean => o.blend === "normal" && o.opacity >= 0.5;
+  const wide = overlays.flatMap((o) => (o.type === "overlay" && solid(o) ? by(o.source) : []));
   return [...(view.scenes.length ? wide : []), ...view.scenes.flatMap((scene) => [...(scene.background ? by(scene.background) : []), ...scene.layers.flatMap((layer) =>
-    layer.type === "media" ? by(layer.source, layer.speed) : layer.type === "overlay" ? by(layer.source) :
+    layer.type === "media" ? by(layer.source, layer.speed) : layer.type === "overlay" ? (solid(layer) ? by(layer.source) : []) :
       layer.type === "stage" ? layer.nodes.flatMap((n) => (n.kind === "image" ? by(n.source) : [])) : [])])];
 }
 
@@ -60,9 +62,10 @@ export function disclosureChecks(ctx: FilmContext): FilmCheck[] {
       if (size < LABEL_PT) labels.push(`shot ${shot.id}: label is ${size.toFixed(1)} pt on a phone, needs ${LABEL_PT} pt`);
     }
   }
+  const slowed = ctx.shots.filter((v) => v.shot.truth.sourceSpeed < 1).map((v) => `shot ${v.shot.id}: the file is declared as recorded at ${1 / v.shot.truth.sourceSpeed}x slow motion, so ${v.shot.truth.speed}x is called real time; make sure that is true`);
   return [
     check("D1", "Each shot says what kind of picture it is", "timeline", kinds, "shot kinds match the sources they use"),
-    check("D2", "Playback speed is declared", "timeline", speeds, "declared speeds match the timeline"),
+    speeds.length || !slowed.length ? check("D2", "Playback speed is declared", "timeline", speeds, "declared speeds match the timeline") : check("D2", "Playback speed is declared", "timeline", slowed, "", { severity: "warn" }),
     labelled || labels.length ? check("D3", "Altered pictures carry a label", "timeline", labels, `${labelled} shots labelled on screen`,
       { fix: 'add a small text layer such as "4x speed" or "Simulated screen" for the length of the shot' })
       : skipped("D3", "Altered pictures carry a label", "timeline", "not_applicable", "every shot is real-time footage or a graphic"),

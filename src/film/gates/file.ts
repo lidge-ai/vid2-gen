@@ -25,7 +25,7 @@ export function fileChecks(target: Target, file: RenderedFile | null, wantsSound
   const broken = file.qa.issues.filter((i) => ["format", "duration", "black", "av_sync"].includes(i.check) && i.severity === "fail" && !meant.includes(i)).map((i) => i.message);
   const mb = file.bytes / 1e6;
   const size = [...(facts.width !== output.width || facts.height !== output.height ? [`${facts.width}x${facts.height}, target is ${output.width}x${output.height}`] : []),
-    ...(Math.abs(rate(facts.fps) - output.fps) > 0.1 ? [`${rate(facts.fps).toFixed(2)} fps, target is ${output.fps}`] : []),
+    ...(rate(facts.fps) < target.fps[0] - 0.05 || rate(facts.fps) > target.fps[1] + 0.05 ? [`${rate(facts.fps).toFixed(2)} fps, ${target.id} takes ${target.fps.join("-")}`] : []),
     ...(!["mp4", "mov"].includes(facts.container) || !target.codecs.includes(facts.codec as "h264") ? [`${facts.container}/${facts.codec}, ${target.id} takes mp4 with ${target.codecs.join(" or ")}`] : []),
     ...(facts.durationS < durationS.min || facts.durationS > durationS.max ? [`${facts.durationS.toFixed(1)} s, allowed ${durationS.min}-${durationS.max} s`] : []),
     ...(mb > maxFileMb ? [`${mb.toFixed(1)} MB, at most ${maxFileMb} MB`] : [])];

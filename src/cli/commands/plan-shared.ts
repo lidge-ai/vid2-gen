@@ -6,7 +6,7 @@ import type { ProfileName, RenderPlan } from "../../compile/index.ts";
 import { locateTools, probeFfmpeg } from "../../probe/index.ts";
 import { applyProfile } from "../../render/index.ts";
 import { cacheDir, Vid2Error } from "../../shared/index.ts";
-import { cutHash, loadResolvedTimeline } from "../../pipeline/load.ts";
+import { cutHash, loadResolvedTimeline, timelineInputs } from "../../pipeline/load.ts";
 import { existsSync } from "node:fs";
 import { holdWarnings } from "../../assets/hold.ts";
 
@@ -17,7 +17,7 @@ export function profileOf(value: unknown): ProfileName {
 }
 
 export interface PlanOptions { generate?: boolean; placeholders?: boolean }
-export interface PlanLoad { plan: RenderPlan; path: string; warnings: string[]; cut?: () => Promise<string> }
+export interface PlanLoad { plan: RenderPlan; path: string; warnings: string[]; cut?: () => Promise<string>; inputs?: string[] }
 
 export async function planFromTimeline(file: string | undefined, cwd: string, profile: ProfileName, opts: PlanOptions = {}): Promise<PlanLoad> {
   // Generated sources: manifest only, unless --generate.
@@ -30,7 +30,7 @@ export async function planFromTimeline(file: string | undefined, cwd: string, pr
   const plan = compileTimeline(resolved, { profile, output: applyProfile(timelineOutput(resolved), profile), workDir, ffmpeg,
     ffprobe: tools.ffprobe, timelineHash: hash, timelinePath: file ?? path });
   plan.warnings = holdWarnings(resolved, generatedVideos);
-  return { plan, path, warnings, cut: () => cutHash(loaded) };
+  return { plan, path, warnings, cut: () => cutHash(loaded), inputs: timelineInputs(resolved) };
 }
 
 /** A render input is either a timeline or a plan.json written by vid2 compile. */

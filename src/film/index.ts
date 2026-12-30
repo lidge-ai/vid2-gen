@@ -6,7 +6,7 @@ export { recipeById, RECIPES } from "./recipes.ts";
 export { initFilm } from "./scaffold.ts";
 export { refreshBible, renderBible } from "./bible.ts";
 export { filmSheet, plannedShots } from "./plan.ts";
-export { loadProject, parseFilm, shown } from "./project.ts";
+export { loadProject, parseFilm, refuseOverwrite, shown } from "./project.ts";
 export type { Project } from "./project.ts";
 export { scoreFilm, syncFilm, writePlan } from "./score.ts";
 export { checkFilm, shipFilm } from "./ship.ts";

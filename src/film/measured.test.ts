@@ -10,6 +10,8 @@ import { sha256 } from "../shared/index.ts";
 import type { QaIssue } from "../qa/report.ts";
 import { fileChecks } from "./gates/file.ts";
 import type { RenderedFile } from "./gates/file.ts";
+import { carriers } from "./text.ts";
+import type { ReadableText } from "./text.ts";
 import { changeAt, stillRuns } from "./measure.ts";
 import { loadProject, targetById } from "./index.ts";
 import { signoffState } from "./signoff.ts";
@@ -59,13 +61,16 @@ void test("a drop that changes the picture differs from one inside steady motion
   assert.equal(changeAt(Array.from({ length: 80 }, () => grey(20)), 40).share, 0);
 });
 
-void test("ink reads contrast from the difference the words make", () => {
-  const paper = new Uint8Array(300).fill(240); const words = paper.slice(); words.fill(20, 0, 60); const faint = paper.slice(); faint.fill(225, 0, 60);
-  const dark = readInk(words, paper);
-  assert.equal(dark.ink, 0.2); assert.ok(dark.contrast > 14);
-  assert.deepEqual(readInk(faint, paper), { ink: 0, contrast: 1 });
-  const grey1 = paper.slice(); grey1.fill(170, 0, 60);
-  assert.ok(readInk(grey1, paper).contrast < 3);
+void test("letters count where they should be, against what is behind them", () => {
+  const paper = new Uint8Array(300).fill(240); const letters = new Uint8Array(300); letters.fill(255, 0, 60);
+  const film = (v: number, to = 60): Uint8Array => { const f = paper.slice(); f.fill(v, 0, to); return f; };
+  const dark = readInk(film(20), paper, letters);
+  assert.equal(dark.seen, 1); assert.ok(dark.contrast > 14);
+  assert.deepEqual(readInk(paper, paper, letters), { seen: 0, contrast: 1 });
+  assert.equal(readInk(film(20, 15), paper, letters).seen, 0.25, "three quarters of the word are covered");
+  assert.ok(readInk(film(170), paper, letters).contrast < 3);
+  const elsewhere = paper.slice(); elsewhere.fill(20, 100, 300);
+  assert.equal(readInk(elsewhere, paper, letters).seen, 0, "a change beside the letters is not the letters");
 });
 
 void test("a sign-off belongs to one exact file", async () => {
@@ -75,4 +80,15 @@ void test("a sign-off belongs to one exact file", async () => {
   assert.equal((await signoffState(project, sha256("a"))).status, "approved");
   assert.equal((await signoffState(project, sha256("b"))).status, "stale");
   assert.equal((await signoffState(project, null)).status, "stale");
+});
+
+const at = (layer: string, text: string, x: number, y = 0): ReadableText => ({ sceneId: "a", layer, text, x, y, width: text.length * 10, height: 20, size: 20, font: "f" });
+void test("a caption is its words in order, with nothing slipped between them", () => {
+  const spell = (list: ReadableText[], caption: string): string | undefined => carriers(list, caption)?.map((t) => t.text).join("|");
+  assert.equal(spell([at("a/0", "chart", 200), at("a/0", "Here", 0), at("a/0", "is", 60), at("a/0", "the", 100)], "Here is the chart"), "Here|is|the|chart");
+  assert.equal(spell([at("a/0", "Here is not the chart", 0)], "Here is the chart"), undefined);
+  assert.equal(spell([at("a/0", "Here is", 0), at("a/1", "the chart", 0, 40)], "Here is the chart"), "Here is|the chart");
+  assert.equal(spell([at("a/0", "chart is the here", 0)], "Here is the chart"), undefined);
+  assert.equal(spell([..."Paste it"].map((c, i) => at("a/0", c, i * 10)).filter((t) => t.text !== " "), "Paste it"), "Paste|it");
+  assert.equal(spell([at("a/0", "29", 0, 500), at("a/1", "February 29 pays it back", 0)], "February 29 pays it back"), "February 29 pays it back");
 });

@@ -7,6 +7,10 @@
     "height": 1920,
     "fps": 30
   },
+  "fps": [
+    29.9,
+    60
+  ],
   "durationS": {
     "min": 3,
     "max": 180,
@@ -29,6 +33,10 @@
     }
   ],
   "sound": "expected",
+  "loudness": {
+    "lufs": -14,
+    "truePeak": -1
+  },
   "loop": false,
   "limits": [
     {
@@ -42,6 +50,10 @@
     {
       "rule": "Keep top 14%, bottom 35% and 6% each side free",
       "source": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels"
+    },
+    {
+      "rule": "-14 LUFS and -1 dBTP: common practice for social video, not published by the platform",
+      "source": "house"
     }
   ],
   "notes": [

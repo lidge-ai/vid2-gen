@@ -5,7 +5,7 @@ import { dirname } from "node:path";
 import { locateTools } from "../probe/index.ts";
 import { compareSheets, measureScore, music2, parseCueSheet, SILENCE_DBFS, withSeconds } from "../score/index.ts";
 import type { CueDifference, CueSheet, Music2Context, ScoreReading } from "../score/index.ts";
-import { Vid2Error } from "../shared/index.ts";
+import { hashFile, Vid2Error } from "../shared/index.ts";
 import { refreshBible } from "./bible.ts";
 import { readReceipt, writeReceipt } from "./receipt.ts";
 import { filmFromSheet, filmSheet } from "./plan.ts";
@@ -43,7 +43,7 @@ export async function scoreFilm(project: Project, opts: { recompose?: boolean; m
   let composed = false;
   if (score.engine === "music2") {
     const song = project.at(score.song);
-    if (existsSync(audio) && !await readReceipt(audio)) throw new Vid2Error("E_INPUT", `${score.audio} was not made by vid2 film score and would be overwritten`, {
+    if (existsSync(audio) && (await readReceipt(audio))?.audio !== await hashFile(audio)) throw new Vid2Error("E_INPUT", `${score.audio} was not made by vid2 film score and would be overwritten`, {
       fix: 'delete it if it is an old render, move it, or set score.engine to "file" to use it as the score' });
     await mkdir(dirname(song), { recursive: true }); await mkdir(dirname(audio), { recursive: true });
     const call = async (args: string[]): Promise<Record<string, unknown>> => { const r = await music2(args, opts.music2); warnings.push(...r.warnings); return r.data; };

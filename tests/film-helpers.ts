@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access -- tests edit authored JSON freely */
 /** A small finished film project that passes every static gate; tests break one thing at a time. */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { run } from "../src/shared/exec.ts";
 import { sha256 } from "../src/shared/index.ts";
 import { filmSheet, parseFilm } from "../src/film/index.ts";
 
@@ -43,3 +44,12 @@ export function writeProject(dir: string, film: Json, timeline: Json, opts: { cu
   }
   return dir;
 }
+
+const CLI = resolve(import.meta.dirname, "../src/cli/index.ts");
+/** Run the CLI with the stand-in music2 and parse its one JSON reply. */
+export async function vid2(cwd: string, ...args: string[]): Promise<{ exit: number | null; reply: Json }> {
+  const r = await run(process.execPath, [CLI, ...args, "--json"], { cwd, env: { ...process.env, MUSIC2_BIN: FAKE_MUSIC2 } });
+  return { exit: r.code, reply: JSON.parse(r.stdout.toString("utf8")) as Json };
+}
+export const shipReport = (dir: string): Json => JSON.parse(readFileSync(join(dir, "qa/ship.json"), "utf8")) as Json;
+export const shipStatus = (dir: string, id: string): Json => (shipReport(dir)["checks"] as Json[]).find((c) => c["id"] === id)!;

@@ -7,6 +7,10 @@
     "height": 900,
     "fps": 30
   },
+  "fps": [
+    12,
+    60
+  ],
   "durationS": {
     "min": 3,
     "max": 20,
@@ -29,6 +33,10 @@
     }
   ],
   "sound": "none",
+  "loudness": {
+    "lufs": -14,
+    "truePeak": -1
+  },
   "loop": true,
   "limits": [
     {
