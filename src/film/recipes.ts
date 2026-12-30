@@ -18,7 +18,7 @@ export const RECIPES: Recipe[] = [
     judge: "Can you read the important word in the phone-size still?", layers: [{ type: "shape", shape: "rect", x: 200, y: 200, width: 1200, height: 700, color: "#FFFFFF", radius: 12 }] },
   { id: "honest-speed", name: "Speed footage up honestly", when: "The real run takes longer than the shot.", checks: ["D2", "D3"],
     steps: ["Set speed on the media layer and the same number in truth.speed.", "Label it for the whole shot, with the real duration when you know it.", "Never cut away while work is still running; end on the finished state."],
-    judge: "Would a viewer who tries it feel misled about the wait?", layers: [{ type: "text", text: "8x speed", size: 48, x: 1700, y: 1000, align: "right", animation: "none", start: 0 }],
+    judge: "Would a viewer who tries it feel misled about the wait?", layers: [{ type: "text", text: "8x speed", size: 48, x: 1700, y: 940, align: "right", animation: "none", start: 0 }],
     film: { truth: { kind: "capture", speed: 8, label: "8x speed" } } },
   { id: "one-caption", name: "One caption a shot", when: "Always.", checks: ["C1", "C2", "C3", "C4"],
     steps: ["Three to seven words that say what the picture proves.", "Same place and size through the film.", "Leave it up until the shot ends."], judge: "Do the captions alone tell the story?",

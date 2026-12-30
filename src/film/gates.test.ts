@@ -80,7 +80,7 @@ for (const [id, name, says, change] of broken) void test(`${id} catches ${name}`
 
 void test("the same film with a label on screen passes disclosure", async () => {
   const { of } = await run((f, t) => { footage(t, 1, 4); own(f); f["shots"][1].truth = { kind: "capture", speed: 4, label: "4x speed" };
-    t["scenes"][1].layers.push({ type: "text", text: "4x speed", size: 60, x: 1700, y: 1000, align: "right", animation: "none" }); });
+    t["scenes"][1].layers.push({ type: "text", text: "4x speed", size: 60, x: 1700, y: 940, align: "right", animation: "none" }); });
   assert.deepEqual(["D1", "D2", "D3"].map((id) => of(id).status), ["pass", "pass", "pass"]);
 });
 
@@ -94,7 +94,7 @@ void test("G1 names what the song moved, and a missing cue sheet is not run rath
 
 void test("footage that was sped up before import can be declared", async () => {
   const { of } = await run((f, t) => { footage(t, 1); own(f); f["shots"][1].truth = { kind: "capture", speed: 8, sourceSpeed: 8, label: "8x speed" };
-    t["scenes"][1].layers.push({ type: "text", text: "8x speed", size: 60, x: 1700, y: 1000, align: "right", animation: "none" }); });
+    t["scenes"][1].layers.push({ type: "text", text: "8x speed", size: 60, x: 1700, y: 940, align: "right", animation: "none" }); });
   assert.deepEqual(["D1", "D2", "D3"].map((id) => of(id).status), ["pass", "pass", "pass"]);
 });
 
