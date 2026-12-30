@@ -1,16 +1,16 @@
 {
   "vid2": {
     "files": {
-      "SKILL.md": "9879e849911fe161c06185ec546956e2554b8c31f5f5343350c050da17b5f22d",
+      "SKILL.md": "f247d8719209229307169bc6cba0ac54ca3e87e4842f3962d2588a523e4aa6d1",
       "agents/openai.yaml": "e7e7e268a9295e740beeecd2b2044b8f7a2c76c3d152cdc1de5b985822bdbd9e"
     },
-    "sha256": "64b8fba817ff58f28f6f241e999a828d8e07379a328756766ba993b283ccc7f2"
+    "sha256": "f6e5f84f0f1122f2838e5b189d70685792d704d25fc1cb934dacc28afd95979a"
   },
   "vid2-audio": {
     "files": {
-      "SKILL.md": "ba52504d6ff89c037a6aeb1b6ce1e492819a89fc86e8b607b298741fc7e24448"
+      "SKILL.md": "69f44baa138a71ff9d279b04c955220a029754474c329e77fa66afdc72ea8395"
     },
-    "sha256": "566303289cca64a8a0625db938e243e2a35547591dd318e4df222c1870433f46"
+    "sha256": "8bde45aec9e8289151e9c45f104e34742a220ffaef561f3f251b0f8027617bfd"
   },
   "vid2-capture": {
     "files": {
@@ -26,9 +26,8 @@
   },
   "vid2-direction": {
     "files": {
-      "SKILL.md": "10fc8505ce7d754c8141742ac5ad5e1332367f896ef3b16e1aebdaed181587de",
+      "SKILL.md": "e4fbe503f5e1eadc9e614e0e48ad33d3ac13b9b7093877acbdb014aa87df2dcf",
       "references/anti-patterns.md": "ad076caab179fb31f4235d6ceea608ff14db8e78bcb13bb369b0a219dfb7b14f",
-      "references/brief-template.md": "204234226c4d4746068f9908c28396a147b82615fdf9afe35608d041f474c435",
       "references/camera.md": "cd583f9550403da5bd21a0bb925bb9e980829b8af501b8c4ba39d520977a4848",
       "references/color-script.md": "735916fa8d8248b85b5c609cbae40ee429047049000413f1e89cf4c862070724",
       "references/edit-rhythm.md": "ab63f18bde32f271fc41ab3d135e933af12a8be77414b27d62423a1f247e1fa9",
@@ -40,13 +39,22 @@
       "references/storyboard.md": "d316f34f7261a7594a3d815d61593268cbae269e47f554459290aa77bd92c429",
       "references/typography.md": "83c4817821ff5651cce0f8c14569105411eb1e73ac00c8f0070b5b140ea97867"
     },
-    "sha256": "4d28aa1806ef55e99a750a53e7d4a5b9b178e22ba25950050a26f8554aaa2e70"
+    "sha256": "acb83de7b62c0ad7c7dfc691d7f5330fb83a2ecf0b5b4dddfb4a6d3b6fcfc577"
   },
   "vid2-examples": {
     "files": {
       "SKILL.md": "d2309675c80c097cd414d8720653b36bf3e539a013f397329216525962f04f24"
     },
     "sha256": "fdb26e8cde7a48f30ed53c43529f3f0adca62089da7891d82513135fdff7e7ec"
+  },
+  "vid2-film": {
+    "files": {
+      "SKILL.md": "a140ed58f8429294277b657ed1ef3d66c867b5a23b054e3f8d123c9bfaffe66e",
+      "references/checks.md": "83b39aabf6e50cee9ef7bece3d7128a4735af9dd4aa290d93d69396e265ad293",
+      "references/manifest.md": "33370be7d889dc089e2e4a9230673432d656a41061cbe06499043d69fe552cdd",
+      "references/score.md": "f8e06126a46bc322f443235bc75ed831934515e8c400ed56f7b57b70eab779ae"
+    },
+    "sha256": "b89908b2c53b30d76c661f887a02b59b2f43b7c943b62bcd1a3505cd5993ecf2"
   },
   "vid2-timeline": {
     "files": {

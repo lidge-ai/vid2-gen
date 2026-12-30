@@ -3,6 +3,7 @@
   "version": "0.6.0",
   "skills": [
     "./skills/vid2",
+    "./skills/vid2-film",
     "./skills/vid2-timeline",
     "./skills/vid2-direction",
     "./skills/vid2-capture",

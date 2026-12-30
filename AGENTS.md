@@ -9,6 +9,9 @@ vid2-gen is a local ffmpeg-powered video CLI for coding agents. The 0.1 foundati
 | `src/shared/` | Errors, subprocesses, time, paths, hashing, logging |
 | `src/timeline/` | Authored schema, frame resolution, relational validation |
 | `src/probe/` | ffmpeg and optional-tool discovery |
+| `src/pipeline/` | Timeline file to resolved timeline, shared by render and checks |
+| `src/score/` | Cue sheets, audio measurements, music2 adapter |
+| `src/film/`, `profiles/`, `forms/` | Film projects: manifest, gates, targets and story forms behind `vid2 film` |
 | `src/cli/` | Command registry, parsing, JSON and text output |
 | `src/examples/` | Example manifests, catalog and workspace sync behind `vid2 example` |
 | `bin/` | Installed executable |

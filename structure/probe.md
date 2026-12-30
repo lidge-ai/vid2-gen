@@ -23,3 +23,5 @@ are available. Capability values describe the local FFmpeg build, not a promise
 that every device or hardware encoder can run on the current host. `vid2 doctor --hw` adds `hwProbe`: the same five-frame trial encode the renderer uses, one entry per compiled-in H.264, HEVC or ProRes hardware encoder, with the ffmpeg error when a probe fails.
 
 Contract source: `devlog/_fin/260927_vid2_roadmap/010_foundations.md`, Probe section.
+
+The CLI adds `engines.music2`: found or not, version, and whether it has the `score` and `cues` commands `vid2 film score` needs. music2 is optional, so a missing one never changes the exit code.

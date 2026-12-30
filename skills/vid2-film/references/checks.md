@@ -1,0 +1,42 @@
+# Checks
+
+`vid2 film check` runs gates A to E and G from the manifest and the timeline. `vid2 film ship` repeats them and adds what must be measured on the finished file. Every result says how it knows: `declared` (you wrote it), `timeline` (computed from the cut) or `measured` (read from the audio or picture).
+
+| Check | Fails when | It cannot see |
+|---|---|---|
+| A1 files listed | a source, capture, font, LUT or song sample is not in `assets` | what is inside a file |
+| A2 licences | non-commercial or no-derivatives terms, missing credit, unknown licence, generated media without the provider's terms | whether your declaration is true |
+| A3 unchanged | a listed file is gone, or differs from its recorded `sha256` | files without a recorded hash |
+| B1 nothing left open | `TODO` in the manifest or on screen | weak answers |
+| B2 one claim | over 14 words, a list, several sentences | whether the claim is true or interesting |
+| B3 length | outside the target's limits | whether it feels long |
+| C1 reads muted | a shot's caption never appears complete | words hidden behind another layer |
+| C2 reading time | under 5/6 s, or faster than 20 characters a second (12 for Korean, also applied to Chinese and Japanese) | how hard the words are |
+| C3 phone size | caption under 14 pt when the film is as wide as a phone | text inside captured footage |
+| C4 safe area | caption under the platform's buttons | faces and products there |
+| C5 small print (warning) | other text under 9 pt | |
+| C6 voice | a spoken line over a shot without a caption | whether they say the same |
+| D1 kind of picture | the shot's `truth.kind` contradicts its sources | a recording of something staged |
+| D2 speed | footage plays faster than declared | footage sped up before it was imported |
+| D3 labels | a sped-up, rebuilt, simulated or generated shot has no readable label for a second | |
+| E1 shot list | scenes missing, extra or off their bars | |
+| E2 first 3 s | claim, product or result appears later | whether anyone cares |
+| E3 payoff | no payoff, no `endState`, or one that says it is still working | whether the picture matches the words |
+| E4 ending | end card over 2.5 s (or one bar in a slow song) | |
+| E5 opening (warning) | first frame is one flat colour | |
+| E6 dead stretch | nothing moves: 1.5 s at the start, 3 s elsewhere except on the payoff, or a long tail | whether the movement means anything |
+| E7 flashing | over 3 whole-frame flashes in a second | small or red flashes; not a certified test |
+| F1 current render | the timeline or a source path changed after the render, or a proxy was delivered | |
+| F2 size and length | wrong frame size, rate, length or file size for the target | |
+| F3 encoding | `vid2 qa` failure: format, frame count, black, sync | |
+| F4 loudness | off -14 LUFS by more than 1, or no sound where it is expected | whether the mix is pleasant |
+| F5 contrast, margins (warning) | `vid2 qa` samples | |
+| G1 cues | the song's sections, drops, hits or silences differ from the plan | |
+| G2 one grid | the timeline uses another beat map or another music file | |
+| G3 accents have a picture | nothing changes within two frames of a drop (a hit only warns) | whether it is the right change |
+| G4 silences | the music is over -50 dBFS inside one | |
+| G5 accents heard | no attack within 50 ms in the delivered sound; a drop under 1.5 dB lift warns | whether it feels good |
+
+Limits with a source are listed in each `vid2 film choices target` entry. The rest are house rules, kept where the check lives in `src/film/gates/`.
+
+Gate H is the person: pending, approved, changes or stale. `vid2 film ship --signed` also requires a current approval.

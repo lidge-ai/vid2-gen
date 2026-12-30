@@ -17,7 +17,8 @@ music. [Full 30 s video](https://github.com/lidge-ai/vid2-gen/releases/latest).*
 | Sound that fits | synthesized music beds, sound effects anchored to cuts and clicks, voice ducking, two-pass loudness to −14 LUFS |
 | Generated assets | optional [ima2-gen](https://github.com/lidge-ai/ima2-gen) images and Grok clips, cached so renders stay offline and repeatable |
 | Proof, not vibes | `vid2 qa` writes a contact sheet, seam stills, loudness and black/freeze checks; `vid2 preview` renders any frame exactly |
-| Agent-ready | JSON everywhere, typed exit codes, `vid2 capabilities`, seven packaged Agent Skills, five templates, six example films (`vid2 example`) |
+| A whole film, not just a render | `vid2 film` takes one claim through shot list, [music2-gen](https://github.com/lidge-ai/music2-gen) score, cut and a ship check, then waits for a person to sign off |
+| Agent-ready | JSON everywhere, typed exit codes, `vid2 capabilities`, eight packaged Agent Skills, five templates, nine example films (`vid2 example`) |
 
 ## Install
 
@@ -40,6 +41,28 @@ vid2 doctor
 `vid2 doctor --json` returns machine-readable capabilities and exits 3 when required ffmpeg tools are missing or too old. `vid2 help --json` exposes commands and options for agents.
 
 **Bun.** vid2 also runs under Bun (`bunx vid2-gen doctor`, `bun add -g vid2-gen`). CI checks that Bun renders frames identical to Node's, but it is not faster. On the 26-second [opus-astra-paper](examples/opus-astra-paper/README.md) film, Bun rendered in 55–57 s and Node in 54 s. The JS stage renderer ran at 51 fps under Bun and 64 fps under Node. Only startup is quicker (40 ms against 85 ms for `vid2 version`). Node 22.18+ remains the supported runtime. For faster renders, use `--hw-accel`.
+
+## Make a film
+
+```bash
+npm install -g vid2-gen music2-gen
+vid2 film route --place x --subject product --seconds 20      # target, story form, tempo and shot lengths
+vid2 film init my-film --target x-landscape --form result-first --genre house --seconds 20
+vid2 film score my-film                                       # music2 composes to the shot list
+vid2 film check my-film                                       # before rendering
+vid2 film ship my-film --render                               # render, measure, write the evidence
+```
+
+`film.json` holds the claim, the shots, the music cues and the licence of every file. The planned bars, drops and silences go to
+music2 as a cue sheet; the song comes back with one, and the timeline cuts on it. Change the song and `vid2 film sync` moves the cut.
+
+`vid2 film ship` checks that the point appears within three seconds, that every shot reads with the sound off and at phone size, that the
+result is shown finished, that sped-up or staged footage says so, that every file has a licence, and that drops and silences are really in
+the sound. It says how it knows each thing and lists what it cannot judge. Whether the film is any good stays a person's decision,
+recorded with `vid2 film signoff`. Two complete projects ship as examples: `vid2 example new table-to-chart` and `vid2 example new leap-day`.
+See the [film skill](skills/vid2-film/SKILL.md) and [structure/film.md](structure/film.md).
+
+`vid2 film score` needs a music2-gen that has `music2 score`; `vid2 doctor` tells you.
 
 ## A 30-second timeline check
 
