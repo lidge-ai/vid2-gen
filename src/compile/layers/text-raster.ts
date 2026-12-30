@@ -10,7 +10,7 @@ import type { RasterTextImage } from "../text/raster/image.ts";
 
 type TextLayer = LayerOf<"text">;
 
-function anchor(layer: TextLayer, ctx: BuildContext, image: RasterTextImage): { x: number; y: number } {
+export function anchor(layer: TextLayer, ctx: BuildContext, image: RasterTextImage): { x: number; y: number } {
   const x = layer.x === "center" ? ctx.width / 2 : layer.x * ctx.scale;
   const y = layer.y === "center" ? ctx.height / 2 : layer.y * ctx.scale;
   return { x: layer.align === "left" ? x - image.inkLeft : layer.align === "right" ? x - image.inkLeft - image.inkWidth
@@ -119,10 +119,11 @@ function animate(layer: TextLayer, ctx: BuildContext, image: RasterTextImage, so
     const progress = `min(1,n/${num(animationFrames(layer, ctx))})`;
     const factor = layer.animation === "slam" ? `1+0.45*pow(1-${progress},2)`
       : `if(lt(${progress},0.6),0.8+0.28*${progress}/0.6,1.08-0.08*(${progress}-0.6)/0.4)`;
+    // Every other filter runs before the scale: ffmpeg 9.1 stops when a filter meets frames that change size.
+    filters.push(`fade=t=in:st=0:d=${num(layer.animation === "slam" ? 0.06 : 0.08)}:alpha=1`);
     filters.push(`scale=w=${quoteExpr(`${num(image.width)}*(${factor})`)}:h=${quoteExpr(`${num(image.height)}*(${factor})`)}:eval=frame`);
     x = `${num(base.x)}+(${num(image.width)}-overlay_w)/2`;
     y = `${num(base.y)}+(${num(image.height)}-overlay_h)/2`;
-    filters.push(`fade=t=in:st=0:d=${num(layer.animation === "slam" ? 0.06 : 0.08)}:alpha=1`);
   }
   filters.push(`setpts=PTS-STARTPTS+${num(layer.startSeconds)}/TB`);
   return { mode: "overlay", label: ctx.graph.add([source], filters), x, y };

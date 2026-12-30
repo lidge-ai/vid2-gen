@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { run } from "../../src/shared/exec.ts";
 import { requireFfmpeg, requirePlaywright, tempDir } from "../helpers.ts";
 
@@ -57,7 +57,9 @@ void test("examples keep media, captures and renders out of git", async () => {
   const listed = await run("git", ["ls-files", "examples"], { cwd: root });
   if (listed.code !== 0) return; // a source tarball without git history has nothing to check
   const media = /\.(mp4|mov|mkv|webm|avi|png|jpe?g|webp|gif|bmp|tiff?|wav|aiff?|mp3|m4a|aac|flac|ogg|opus|ttf|otf)$|(^|\/)(media|out|\.work)\/|\.vid2cap\//;
-  const offenders = listed.stdout.toString("utf8").split("\n").filter((path) => media.test(path));
+  const offenders = listed.stdout.toString("utf8").split("\n").filter((path) => media.test(path))
+    // A demo page may bring small fonts of its own when their licence sits beside them.
+    .filter((path) => !(/\/site\/fonts\/[^/]+\.ttf$/.test(path) && existsSync(join(root, dirname(path), "OFL.txt")) && statSync(join(root, path)).size < 40_000));
   assert.deepEqual(offenders, []);
   const ignore = readFileSync(join(root, ".gitignore"), "utf8");
   for (const line of ["examples/*/media/", "examples/*/out/", "examples/*/.work/", "examples/*/*.vid2cap/"]) assert.ok(ignore.includes(line), line);
@@ -142,7 +144,7 @@ void test("generated-video offline example holds a five-second clip once across 
 });
 
 // 030: every example ships a manifest whose steps are the README's commands, and vid2 example copies it into a workspace.
-const EXAMPLES = ["claude-codex-dawn", "generated-video", "ima2-launch", "motion-study", "opus-astra-paper", "vid2-intro", "vid2-launch"];
+const EXAMPLES = ["claude-codex-dawn", "generated-video", "ima2-launch", "leap-day", "motion-study", "opus-astra-paper", "table-to-chart", "vid2-intro", "vid2-launch"];
 
 function readmeLines(name: string): string[] {
   const readme = readFileSync(join(root, "examples", name, "README.md"), "utf8");

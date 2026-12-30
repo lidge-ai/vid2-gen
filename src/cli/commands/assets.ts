@@ -10,7 +10,7 @@ import type { AssetKind, VideoOptions } from "../../assets/provider.ts";
 import type { CommandResult } from "../output.ts";
 import type { CommandOption, CommandSpec } from "../registry.ts";
 import { parentCommand } from "../tree.ts";
-import { loadTimeline } from "./timeline-file.ts";
+import { loadTimeline } from "../../pipeline/timeline-file.ts";
 
 type Values = Record<string, unknown>;
 const stringValue = (values: Values, key: string): string | undefined =>

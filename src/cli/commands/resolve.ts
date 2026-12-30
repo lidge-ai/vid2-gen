@@ -2,7 +2,7 @@ import { dirname } from "node:path";
 import { resolveTimeline } from "../../timeline/index.ts";
 import { Vid2Error } from "../../shared/errors.ts";
 import type { CommandSpec } from "../registry.ts";
-import { loadTimeline } from "./timeline-file.ts";
+import { loadTimeline } from "../../pipeline/timeline-file.ts";
 import { decorateCaptureLayers, loadCaptures } from "../../capture/index.ts";
 import { materializeSources } from "../../assets/index.ts";
 

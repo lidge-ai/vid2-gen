@@ -1,0 +1,532 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "const": "film"
+    },
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "default": "en",
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "form": {
+      "type": "string",
+      "minLength": 1
+    },
+    "commercial": {
+      "default": true,
+      "type": "boolean"
+    },
+    "brief": {
+      "type": "object",
+      "properties": {
+        "claim": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proof": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "claim",
+        "audience",
+        "action",
+        "proof"
+      ],
+      "additionalProperties": false
+    },
+    "direction": {
+      "type": "object",
+      "properties": {
+        "look": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "motion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sound": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rejected": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "look",
+        "type",
+        "motion",
+        "sound"
+      ],
+      "additionalProperties": false
+    },
+    "score": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string",
+              "const": "music2"
+            },
+            "genre": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bpm": {
+              "type": "number",
+              "minimum": 40,
+              "maximum": 240
+            },
+            "meter": {
+              "default": 4,
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 12
+            },
+            "key": {
+              "type": "string",
+              "pattern": "^[A-G](#|b)? (major|minor)$"
+            },
+            "seed": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "song": {
+              "default": "music/song.json",
+              "type": "string",
+              "minLength": 1
+            },
+            "plan": {
+              "default": "music/cues.plan.json",
+              "type": "string",
+              "minLength": 1
+            },
+            "cues": {
+              "default": "music/cues.json",
+              "type": "string",
+              "minLength": 1
+            },
+            "audio": {
+              "default": "media/score.wav",
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "engine",
+            "genre",
+            "bpm"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string",
+              "const": "file"
+            },
+            "bpm": {
+              "type": "number",
+              "minimum": 40,
+              "maximum": 240
+            },
+            "meter": {
+              "default": 4,
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 12
+            },
+            "plan": {
+              "default": "music/cues.plan.json",
+              "type": "string",
+              "minLength": 1
+            },
+            "cues": {
+              "default": "music/cues.json",
+              "type": "string",
+              "minLength": 1
+            },
+            "audio": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "engine",
+            "bpm",
+            "audio"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "engine": {
+              "type": "string",
+              "const": "none"
+            },
+            "bpm": {
+              "default": 120,
+              "type": "number",
+              "minimum": 40,
+              "maximum": 240
+            },
+            "meter": {
+              "default": 4,
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 12
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "engine",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "shots": {
+      "minItems": 1,
+      "maxItems": 64,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "hook",
+              "setup",
+              "proof",
+              "payoff",
+              "endcard"
+            ]
+          },
+          "bars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shows": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "claim",
+                "product",
+                "result",
+                "problem",
+                "brand"
+              ]
+            }
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 1
+          },
+          "captionless": {
+            "type": "string",
+            "minLength": 1
+          },
+          "endState": {
+            "type": "string",
+            "minLength": 1
+          },
+          "truth": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "capture",
+                  "live",
+                  "graphic",
+                  "recreated",
+                  "simulated",
+                  "generated"
+                ]
+              },
+              "speed": {
+                "default": 1,
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "sourceSpeed": {
+                "default": 1,
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "scenes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "section": {
+            "default": "groove",
+            "type": "string",
+            "enum": [
+              "intro",
+              "verse",
+              "hook",
+              "build",
+              "breakdown",
+              "groove",
+              "outro",
+              "bridge"
+            ]
+          },
+          "cues": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "drop",
+                    "hit",
+                    "riser"
+                  ]
+                },
+                "bar": {
+                  "default": 1,
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "beat": {
+                  "default": 1,
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 12.75,
+                  "multipleOf": 0.25
+                }
+              },
+              "required": [
+                "id",
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "silences": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+                },
+                "bar": {
+                  "default": 1,
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "beat": {
+                  "default": 1,
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 12.75,
+                  "multipleOf": 0.25
+                },
+                "beats": {
+                  "type": "number",
+                  "minimum": 0.25,
+                  "maximum": 16,
+                  "multipleOf": 0.25
+                }
+              },
+              "required": [
+                "id",
+                "beats"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "bars",
+          "purpose",
+          "shows",
+          "truth"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "assets": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "own",
+              "commissioned",
+              "licensed",
+              "public",
+              "ai-generated",
+              "music2"
+            ]
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "author": {
+            "type": "string",
+            "minLength": 1
+          },
+          "credit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "generator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "terms": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "path",
+          "what",
+          "origin",
+          "license"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "timeline": {
+      "default": "timeline.json",
+      "type": "string",
+      "minLength": 1
+    },
+    "output": {
+      "default": "out/film.mp4",
+      "type": "string",
+      "minLength": 1
+    },
+    "report": {
+      "default": "qa/ship.json",
+      "type": "string",
+      "minLength": 1
+    },
+    "signoff": {
+      "default": "qa/signoff.json",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "kind",
+    "version",
+    "title",
+    "target",
+    "form",
+    "brief",
+    "direction",
+    "score",
+    "shots"
+  ],
+  "additionalProperties": false,
+  "$id": "https://raw.githubusercontent.com/lidge-ai/vid2-gen/main/schema/film.v1.json"
+}

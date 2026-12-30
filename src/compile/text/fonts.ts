@@ -1,8 +1,8 @@
 /** Resolve bundled or user-supplied fonts into the per-plan libass font directory. */
-import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, extname, join, parse } from "node:path";
-import { Vid2Error, packageRoot } from "../../shared/index.ts";
+import { publishCopy, Vid2Error, packageRoot } from "../../shared/index.ts";
 import type { BuildContext } from "../ir.ts";
 
 export type TextWeight = "regular" | "semibold" | "bold" | "black" | "italic";
@@ -70,6 +70,6 @@ export function resolveFont(fontId: string, weight: TextWeight, ctx: BuildContex
   const fontsDir = join(ctx.workDir, "fonts");
   mkdirSync(fontsDir, { recursive: true });
   const target = join(fontsDir, bundled ? basename(path) : `${key(fontId)}-${basename(path)}`);
-  if (path !== target) copyFileSync(path, target);
+  if (path !== target) publishCopy(path, target);
   return { family, path: target, fontsDir };
 }

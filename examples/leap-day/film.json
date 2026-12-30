@@ -1,0 +1,187 @@
+{
+  "$schema": "https://raw.githubusercontent.com/lidge-ai/vid2-gen/main/schema/film.v1.json",
+  "kind": "film",
+  "version": 1,
+  "title": "Leap Day",
+  "target": "vertical-safe",
+  "form": "one-idea",
+  "commercial": true,
+  "brief": {
+    "claim": "Every four years, we owe a day.",
+    "audience": "Curious people scrolling on a phone who know leap years exist but not why.",
+    "action": "Repeat the idea to someone else the next time February comes up.",
+    "proof": "One red strip, drawn to scale at 24.2 % of a day, is stacked four times into the same day-sized square; the full square then takes the empty place after February 28 and moves March along."
+  },
+  "direction": {
+    "look": "paper: a tear-off wall calendar and an almanac orbit plate. Cool newsprint, blue-black ink, one slate tint, and calendar red for the leftover time only: the red-letter day.",
+    "type": "Rozha One, a fat face like the numerals on tear-off calendars, for captions (118 px, centred at the top of the safe area) and large numbers. Geist SemiBold for measurements, weekdays and the small dates, where Rozha's hairlines would break up on a phone.",
+    "motion": "Things behave like paper and stone: pages tear off and fall, strips drop and stop, the planet runs on rails. Captions are complete on the first frame of a shot. After the drop the page rests for about a second and a half, then drifts until the 29th is where the closing page needs it.",
+    "sound": "boom_bap: a ticking hat and a few keys at first; every strip lands on its own rising note; the last beat before the payoff is silent; drums, bass and chords arrive together when the 29th lands; the last chord fades to silence.",
+    "rejected": [
+      "A photo-real Earth and Sun: the film is about a calendar, so the orbit is a printed diagram.",
+      "Cream paper with a sepia look: it says old, not calendar.",
+      "Red Sundays as on many printed calendars: red has to mean leftover time and nothing else.",
+      "A counter from 0 to 24 hours: the strips already show the sum, and a second number competes with them."
+    ]
+  },
+  "score": {
+    "engine": "music2",
+    "genre": "boom_bap",
+    "bpm": 92,
+    "key": "D minor",
+    "seed": 1
+  },
+  "shots": [
+    {
+      "id": "question",
+      "role": "hook",
+      "bars": 1,
+      "purpose": "The question is readable on the first frame. The page for the 28th tears off and leaves an empty 29.",
+      "shows": [
+        "claim"
+      ],
+      "caption": "Why is there a February 29?",
+      "truth": {
+        "kind": "graphic"
+      },
+      "section": "intro",
+      "cues": [],
+      "silences": []
+    },
+    {
+      "id": "piece",
+      "role": "setup",
+      "bars": 2,
+      "purpose": "The calendar stops at 365 while the planet is still short of its start line. The time it still needs fills 24.2 % of the next day.",
+      "shows": [
+        "claim"
+      ],
+      "caption": "One orbit outlasts 365 days.",
+      "truth": {
+        "kind": "graphic"
+      },
+      "section": "build",
+      "cues": [
+        {
+          "id": "page-365",
+          "kind": "hit",
+          "bar": 2,
+          "beat": 1
+        }
+      ],
+      "silences": []
+    },
+    {
+      "id": "stack",
+      "role": "proof",
+      "bars": 2,
+      "purpose": "Three more orbits, three more strips of the same size, each landing on a beat. A thin gap stays open because the sum is 23 h 15 min, not 24. Then the page turns to an ordinary February, and in the silent beat March moves along to make room.",
+      "shows": [
+        "claim"
+      ],
+      "caption": "Four leftovers almost fill a day.",
+      "truth": {
+        "kind": "graphic"
+      },
+      "section": "build",
+      "cues": [
+        {
+          "id": "strip-2",
+          "kind": "hit",
+          "bar": 1,
+          "beat": 3
+        },
+        {
+          "id": "strip-3",
+          "kind": "hit",
+          "bar": 1,
+          "beat": 4
+        },
+        {
+          "id": "strip-4",
+          "kind": "hit",
+          "bar": 2,
+          "beat": 1
+        }
+      ],
+      "silences": [
+        {
+          "id": "stack-breath",
+          "bar": 2,
+          "beat": 4,
+          "beats": 1
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "role": "payoff",
+      "bars": 2,
+      "purpose": "On the drop the square lands in the gap between the 28th and March 1. After a rest the page drifts towards it, into the closing page.",
+      "shows": [
+        "result"
+      ],
+      "caption": "February 29 pays it back.",
+      "endState": "The red square sits in the February grid as the 29th, between the 28th and March 1, which has moved from Tuesday to Wednesday.",
+      "truth": {
+        "kind": "graphic"
+      },
+      "section": "hook",
+      "cues": [
+        {
+          "id": "stack-rise",
+          "kind": "riser",
+          "bar": 1,
+          "beat": 1
+        },
+        {
+          "id": "answer-drop",
+          "kind": "drop",
+          "bar": 1,
+          "beat": 1
+        }
+      ],
+      "silences": []
+    },
+    {
+      "id": "end",
+      "role": "endcard",
+      "bars": 1,
+      "purpose": "The same square, now as big as the page, under the idea in one line.",
+      "shows": [
+        "claim"
+      ],
+      "caption": "Every four years, we owe a day.",
+      "truth": {
+        "kind": "graphic"
+      },
+      "section": "outro",
+      "cues": [
+        {
+          "id": "end-hit",
+          "kind": "hit",
+          "bar": 1,
+          "beat": 1
+        }
+      ],
+      "silences": []
+    }
+  ],
+  "assets": [
+    {
+      "path": "media/RozhaOne-Regular.ttf",
+      "what": "Rozha One, the display typeface",
+      "origin": "public",
+      "license": "OFL-1.1",
+      "author": "Indian Type Foundry",
+      "url": "https://github.com/google/fonts/tree/4d42699bf090b45aecf174fdf5f1c26ec46e80fc/ofl/rozhaone",
+      "sha256": "8491b838c31f30272aa6da67e4749afabab8297db82a055fd2d0aa689f500ee3"
+    },
+    {
+      "path": "media/score.wav",
+      "what": "Original score composed for this film with music2",
+      "origin": "music2",
+      "license": "own"
+    }
+  ]
+}

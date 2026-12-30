@@ -1,0 +1,62 @@
+{
+  "id": "reels-vertical",
+  "name": "Instagram Reels",
+  "useWhen": "A film made only for Reels.",
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "fps": [
+    29.9,
+    60
+  ],
+  "durationS": {
+    "min": 3,
+    "max": 180,
+    "suggested": [
+      10,
+      35
+    ]
+  },
+  "maxFileMb": 4096,
+  "codecs": [
+    "h264"
+  ],
+  "phoneWidthPt": 390,
+  "safe": [
+    {
+      "x": 0.06,
+      "y": 0.14,
+      "width": 0.88,
+      "height": 0.51
+    }
+  ],
+  "sound": "expected",
+  "loudness": {
+    "lufs": -14,
+    "truePeak": -1
+  },
+  "loop": false,
+  "limits": [
+    {
+      "rule": "3 s to 3 min",
+      "source": "https://about.instagram.com/blog/tips-and-tricks/how-to-make-instagram-reels"
+    },
+    {
+      "rule": "At least 30 fps and 720 px",
+      "source": "https://help.instagram.com/1038071743007909"
+    },
+    {
+      "rule": "Keep top 14%, bottom 35% and 6% each side free",
+      "source": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels"
+    },
+    {
+      "rule": "-14 LUFS and -1 dBTP: common practice for social video, not published by the platform",
+      "source": "house"
+    }
+  ],
+  "notes": [
+    "The safe area is published for ads."
+  ]
+}

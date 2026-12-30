@@ -7,6 +7,7 @@ import { effectFilters, requiredFilters } from "./effects/registry.ts";
 import { GraphBuilder } from "./graph.ts";
 import type { AbsoluteStageEvent, TextBackend, BuildContext, EffectOp, OverlayOp, PostPlan, ProfileName, RenderPlan, ResolvedOutput, SegmentPlan,
   StageRender } from "./ir.ts";
+import type { StageSpec } from "../stage/types.ts";
 import { planJoin } from "./joins.ts";
 import { buildAudioPlan } from "./audio-plan.ts";
 import { mixGraph } from "../audio/mix.ts";
@@ -35,6 +36,7 @@ export interface CompileOptions {
   timelinePath?: string;
   /** HUD chunk length in seconds (default 20); tests force 1 to exercise chunking (030 R2-10). */
   hudChunkSeconds?: number;
+  mapStage?: (spec: StageSpec, layerPath: string | undefined) => StageSpec;
 }
 
 /** Output settings of a resolved timeline before any profile is applied. */
@@ -113,7 +115,7 @@ export function compileTimeline(t: ResolvedTimeline, opts: CompileOptions): Rend
   const stageEvents: AbsoluteStageEvent[] = [];
   const base: SegmentBase = { width: o.width, height: o.height, scale: o.scale, oversample: o.oversample, profile: opts.profile,
     fps: o.fps, background: o.background, sources: t.sources, fonts: t.fonts, workDir: opts.workDir,
-    pngDir: opts.pngDir ?? cacheDir("png"), textBackend, ...(t.beat ? { beat: t.beat } : {}), stages, stageEvents };
+    pngDir: opts.pngDir ?? cacheDir("png"), textBackend, ...(t.beat ? { beat: t.beat } : {}), stages, stageEvents, ...(opts.mapStage ? { mapStage: opts.mapStage } : {}) };
   const segments: SegmentPlan[] = t.scenes.map((s, i) => compileSegment(s, base, i === t.scenes.length - 1));
   const join = planJoin(segments.map(({ id, frames, renderFrames }) => ({ id, frames, renderFrames })),
     t.scenes.map((s) => s.transitionOut), o.fps, { width: o.width, height: o.height, scale: o.scale });

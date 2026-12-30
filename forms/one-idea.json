@@ -1,0 +1,63 @@
+{
+  "id": "one-idea",
+  "name": "One idea explained",
+  "useWhen": "A fact, a concept or a principle told with graphics.",
+  "avoidWhen": "A product exists and could simply be shown.",
+  "arc": "Ask the question, add one piece at a time, stop, then the answer lands.",
+  "shots": [
+    {
+      "id": "question",
+      "role": "hook",
+      "bars": 1,
+      "section": "intro",
+      "shows": [
+        "claim"
+      ],
+      "purpose": "The question or surprising fact, readable at once."
+    },
+    {
+      "id": "piece",
+      "role": "setup",
+      "bars": 2,
+      "section": "build",
+      "shows": [
+        "claim"
+      ],
+      "purpose": "The first piece of the explanation."
+    },
+    {
+      "id": "stack",
+      "role": "proof",
+      "bars": 2,
+      "section": "build",
+      "shows": [
+        "claim"
+      ],
+      "purpose": "The pieces add up in front of the viewer.",
+      "riser": true,
+      "silenceBeats": 1
+    },
+    {
+      "id": "answer",
+      "role": "payoff",
+      "bars": 3,
+      "section": "hook",
+      "shows": [
+        "result"
+      ],
+      "purpose": "The answer, as a picture that needs no narration.",
+      "drop": true
+    },
+    {
+      "id": "end",
+      "role": "endcard",
+      "bars": 1,
+      "section": "outro",
+      "shows": [
+        "claim"
+      ],
+      "purpose": "The idea in one line.",
+      "hit": true
+    }
+  ]
+}

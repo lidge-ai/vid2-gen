@@ -1,0 +1,50 @@
+{
+  "id": "web-loop",
+  "name": "Website loop",
+  "useWhen": "A short silent loop on a landing page.",
+  "output": {
+    "width": 1600,
+    "height": 900,
+    "fps": 30
+  },
+  "fps": [
+    12,
+    60
+  ],
+  "durationS": {
+    "min": 3,
+    "max": 20,
+    "suggested": [
+      5,
+      12
+    ]
+  },
+  "maxFileMb": 8,
+  "codecs": [
+    "h264"
+  ],
+  "phoneWidthPt": 390,
+  "safe": [
+    {
+      "x": 0.05,
+      "y": 0.05,
+      "width": 0.9,
+      "height": 0.9
+    }
+  ],
+  "sound": "none",
+  "loudness": {
+    "lufs": -14,
+    "truePeak": -1
+  },
+  "loop": true,
+  "limits": [
+    {
+      "rule": "House limit: a page should not load more than 8 MB for one loop",
+      "source": "house"
+    }
+  ],
+  "notes": [
+    "No end card. The last frame should lead back into the first."
+  ]
+}

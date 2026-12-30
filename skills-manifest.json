@@ -1,16 +1,16 @@
 {
   "vid2": {
     "files": {
-      "SKILL.md": "9879e849911fe161c06185ec546956e2554b8c31f5f5343350c050da17b5f22d",
+      "SKILL.md": "f247d8719209229307169bc6cba0ac54ca3e87e4842f3962d2588a523e4aa6d1",
       "agents/openai.yaml": "e7e7e268a9295e740beeecd2b2044b8f7a2c76c3d152cdc1de5b985822bdbd9e"
     },
-    "sha256": "64b8fba817ff58f28f6f241e999a828d8e07379a328756766ba993b283ccc7f2"
+    "sha256": "f6e5f84f0f1122f2838e5b189d70685792d704d25fc1cb934dacc28afd95979a"
   },
   "vid2-audio": {
     "files": {
-      "SKILL.md": "ba52504d6ff89c037a6aeb1b6ce1e492819a89fc86e8b607b298741fc7e24448"
+      "SKILL.md": "69f44baa138a71ff9d279b04c955220a029754474c329e77fa66afdc72ea8395"
     },
-    "sha256": "566303289cca64a8a0625db938e243e2a35547591dd318e4df222c1870433f46"
+    "sha256": "8bde45aec9e8289151e9c45f104e34742a220ffaef561f3f251b0f8027617bfd"
   },
   "vid2-capture": {
     "files": {
@@ -26,9 +26,8 @@
   },
   "vid2-direction": {
     "files": {
-      "SKILL.md": "10fc8505ce7d754c8141742ac5ad5e1332367f896ef3b16e1aebdaed181587de",
+      "SKILL.md": "e4fbe503f5e1eadc9e614e0e48ad33d3ac13b9b7093877acbdb014aa87df2dcf",
       "references/anti-patterns.md": "ad076caab179fb31f4235d6ceea608ff14db8e78bcb13bb369b0a219dfb7b14f",
-      "references/brief-template.md": "204234226c4d4746068f9908c28396a147b82615fdf9afe35608d041f474c435",
       "references/camera.md": "cd583f9550403da5bd21a0bb925bb9e980829b8af501b8c4ba39d520977a4848",
       "references/color-script.md": "735916fa8d8248b85b5c609cbae40ee429047049000413f1e89cf4c862070724",
       "references/edit-rhythm.md": "ab63f18bde32f271fc41ab3d135e933af12a8be77414b27d62423a1f247e1fa9",
@@ -40,13 +39,22 @@
       "references/storyboard.md": "d316f34f7261a7594a3d815d61593268cbae269e47f554459290aa77bd92c429",
       "references/typography.md": "83c4817821ff5651cce0f8c14569105411eb1e73ac00c8f0070b5b140ea97867"
     },
-    "sha256": "4d28aa1806ef55e99a750a53e7d4a5b9b178e22ba25950050a26f8554aaa2e70"
+    "sha256": "acb83de7b62c0ad7c7dfc691d7f5330fb83a2ecf0b5b4dddfb4a6d3b6fcfc577"
   },
   "vid2-examples": {
     "files": {
-      "SKILL.md": "d2309675c80c097cd414d8720653b36bf3e539a013f397329216525962f04f24"
+      "SKILL.md": "7ccb612d3f64bf5b14d38f72f4b7dcaf431e8bb2afa18cfeb3f53b6fd5444ff9"
     },
-    "sha256": "fdb26e8cde7a48f30ed53c43529f3f0adca62089da7891d82513135fdff7e7ec"
+    "sha256": "320382d513708cf4ea88ff52716c75f3ff2f9c9de63ade217f0f1bd5e1c566b3"
+  },
+  "vid2-film": {
+    "files": {
+      "SKILL.md": "a140ed58f8429294277b657ed1ef3d66c867b5a23b054e3f8d123c9bfaffe66e",
+      "references/checks.md": "4151492e55af7101cd7aba8b2e35657e3d3c9ee9a02cd97674cc714ee3b04828",
+      "references/manifest.md": "33370be7d889dc089e2e4a9230673432d656a41061cbe06499043d69fe552cdd",
+      "references/score.md": "f8e06126a46bc322f443235bc75ed831934515e8c400ed56f7b57b70eab779ae"
+    },
+    "sha256": "649760f0abc1525edb38a76bc9878aa77dedd476cae93ce2259843c9e73bac23"
   },
   "vid2-timeline": {
     "files": {
@@ -54,10 +62,10 @@
       "assets/timeline.v1.json": "80488922263d1515ae1f69d1ae29cca9323a2532385debaeeb27ee3dabb3173e",
       "references/errors.md": "17c8b9f69788a830f50c4c556c4b80fdfbfefdf270956457adfdb3cbd6e61a99",
       "references/recipes.md": "7b355de98ceb0a9e039497b9bccaa6b2b1d5d6410494a4725095df003be0f0b9",
-      "references/schema.md": "500e179e24f65a36bc9c3e4f9290c24f892cf67984f094e5beedd1bcbd6c2d27",
+      "references/schema.md": "a342bd1f5a95c9bfabdd9c03a7f9e068daf959eec8134c4dbf7ceb892fd5d906",
       "references/stage.md": "8ec0a2ac354f26f7aa10720e18b6ed1f02303da8747b62d1f35dc2b6b0895c60",
       "references/time.md": "976fbc096eb357b07140ea0eae38d6c9a7413e44ab1209a4c80ee2e3d0fceac3"
     },
-    "sha256": "42d122715dddab3a6487739a3cdf976804b634293af7acc3d31b7c5cc8ca3e8f"
+    "sha256": "775438182b8c32ff396b3107f52d604dc5ad60247aa1e19b7322b62322195572"
   }
 }

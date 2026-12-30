@@ -3,7 +3,7 @@ import { resolveTimeline, validateTimeline } from "../../timeline/index.ts";
 import { framesToSeconds } from "../../shared/time.ts";
 import { Vid2Error } from "../../shared/errors.ts";
 import type { CommandSpec } from "../registry.ts";
-import { loadTimeline } from "./timeline-file.ts";
+import { loadTimeline } from "../../pipeline/timeline-file.ts";
 import { loadCaptures } from "../../capture/index.ts";
 import { materializeSources } from "../../assets/index.ts";
 

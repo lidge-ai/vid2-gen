@@ -1,0 +1,63 @@
+{
+  "id": "shorts-vertical",
+  "name": "YouTube Shorts",
+  "useWhen": "A film made only for Shorts.",
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "fps": [
+    23,
+    60
+  ],
+  "durationS": {
+    "min": 5,
+    "max": 180,
+    "suggested": [
+      15,
+      45
+    ]
+  },
+  "maxFileMb": 2048,
+  "codecs": [
+    "h264",
+    "hevc"
+  ],
+  "phoneWidthPt": 390,
+  "safe": [
+    {
+      "x": 0.0444,
+      "y": 0.15,
+      "width": 0.7778,
+      "height": 0.5
+    }
+  ],
+  "sound": "expected",
+  "loudness": {
+    "lufs": -14,
+    "truePeak": -1
+  },
+  "loop": false,
+  "limits": [
+    {
+      "rule": "Square or vertical, up to 3 minutes",
+      "source": "https://support.google.com/youtube/answer/15424877?hl=en"
+    },
+    {
+      "rule": "Vertical overlay: top 288, bottom 672, left 48, right 192 px",
+      "source": "https://support.google.com/google-ads/answer/13547298?hl=en"
+    },
+    {
+      "rule": "MP4, H.264 High, fast start, 48 kHz audio",
+      "source": "https://support.google.com/youtube/answer/1722171?hl=en"
+    },
+    {
+      "rule": "-14 LUFS and -1 dBTP: common practice for social video, not published by the platform",
+      "source": "house"
+    }
+  ],
+  "notes": [
+    "The file size limit is a house limit."
+  ]
+}

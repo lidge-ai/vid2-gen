@@ -1,0 +1,11 @@
+{
+  "name": "vid2",
+  "version": "0.6.0",
+  "description": "Plan, score, cut and ship short films: capture a real product, compose music to the cut, and check the result before a person signs it off.",
+  "author": { "name": "lidge-ai", "url": "https://github.com/lidge-ai" },
+  "homepage": "https://github.com/lidge-ai/vid2-gen",
+  "repository": "https://github.com/lidge-ai/vid2-gen",
+  "license": "MIT",
+  "skills": "./skills",
+  "interface": { "displayName": "vid2" }
+}

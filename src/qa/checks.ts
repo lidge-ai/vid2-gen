@@ -1,8 +1,9 @@
 import { num } from "../compile/escape.ts";
 import { measureLoudness } from "../audio/loudness.ts";
-import { runChecked } from "../shared/index.ts";
+import { isVid2Error, runChecked } from "../shared/index.ts";
 import type { ResolvedTimeline } from "../timeline/index.ts";
 import { stageTextBoxes } from "../compile/layers/stage-text.ts";
+import { textLayerBox } from "../compile/layers/text-box.ts";
 import type { QaCheck, QaFacts, QaIssue } from "./report.ts";
 import { frameArgs, rateValue } from "./artifacts.ts";
 
@@ -63,16 +64,6 @@ function silenceIssues(log: string, facts: QaFacts): QaIssue[] {
     "confirm the pause is intentional", "warn", { range: [start, ends[i] ?? facts.durationS], threshold: 0.5 }));
 }
 
-function textBox(layer: Extract<ResolvedTimeline["scenes"][number]["layers"][number], { type: "text" }>,
-  width: number, height: number, scale: number): { x: number; y: number; w: number; h: number } {
-  const w = Math.min((layer.maxWidth ?? layer.text.length * layer.size * 0.55) * scale, width);
-  const h = layer.size * 1.2 * scale;
-  const x = layer.x === "center" ? (width - w) / 2 : layer.align === "right" ? layer.x * scale - w :
-    layer.align === "center" ? layer.x * scale - w / 2 : layer.x * scale;
-  const y = layer.y === "center" ? (height - h) / 2 : layer.y * scale - h;
-  return { x, y, w, h };
-}
-
 function luminance(rgb: number[]): number {
   const [r, g, b] = rgb.map((c) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
   return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
@@ -122,7 +113,14 @@ async function textIssues(opts: CheckOptions): Promise<QaIssue[]> {
   const scale = opts.facts.width / opts.timeline.width;
   for (const scene of opts.timeline.scenes) for (const layer of scene.layers) {
     if (layer.type !== "text") continue;
-    const box = textBox(layer, opts.facts.width, opts.facts.height, scale);
+    let measured: ReturnType<typeof textLayerBox>;
+    try { measured = textLayerBox(opts.timeline, scene, layer); }
+    catch (error) {
+      if (!isVid2Error(error) || error.code !== "E_CAPABILITY") throw error;
+      issues.push(issue("text_safe", "TEXT_UNMEASURED", `Text in ${scene.id} was not measured: ${error.message}`, error.fix ?? "use a single font file", "warn", { range: [layer.absoluteStartSeconds, layer.absoluteEndSeconds] }));
+      continue;
+    }
+    const box = { x: measured.x * scale, y: measured.y * scale, w: measured.width * scale, h: measured.height * scale };
     const safeX = opts.facts.width * 0.05; const safeY = opts.facts.height * 0.05;
     if (box.x < safeX || box.y < safeY || box.x + box.w > opts.facts.width - safeX || box.y + box.h > opts.facts.height - safeY) {
       issues.push(issue("text_safe", "TEXT_SAFE", `Text in ${scene.id} crosses the 5% title-safe area`,

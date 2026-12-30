@@ -1,0 +1,73 @@
+{
+  "id": "vertical-safe",
+  "name": "Vertical, one file for Shorts, Reels and TikTok",
+  "useWhen": "The default 9:16 target: one file that stays clear of every platform's buttons and captions.",
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "fps": [
+    29.9,
+    60
+  ],
+  "durationS": {
+    "min": 5,
+    "max": 60,
+    "suggested": [
+      12,
+      35
+    ]
+  },
+  "maxFileMb": 500,
+  "codecs": [
+    "h264"
+  ],
+  "phoneWidthPt": 390,
+  "safe": [
+    {
+      "x": 0.1111,
+      "y": 0.15,
+      "width": 0.7111,
+      "height": 0.2875
+    },
+    {
+      "x": 0.1111,
+      "y": 0.4375,
+      "width": 0.6111,
+      "height": 0.2125
+    }
+  ],
+  "sound": "expected",
+  "loudness": {
+    "lufs": -14,
+    "truePeak": -1
+  },
+  "loop": false,
+  "limits": [
+    {
+      "rule": "Reels ad safe zone: top 14%, bottom 35%, sides 6%",
+      "source": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels"
+    },
+    {
+      "rule": "TikTok in-feed overlay: top 240, bottom 660, sides 120, right 300 px below y 840 at 1080x1920",
+      "source": "https://ads.tiktok.com/resources/help/article/tiktok-auction-in-feed-ads"
+    },
+    {
+      "rule": "YouTube vertical overlay: top 288, bottom 672, left 48, right 192 px",
+      "source": "https://support.google.com/google-ads/answer/13547298?hl=en"
+    },
+    {
+      "rule": "60 s keeps clear of the Shorts copyright rule for longer videos",
+      "source": "https://support.google.com/youtube/answer/15424877?hl=en"
+    },
+    {
+      "rule": "-14 LUFS and -1 dBTP: common practice for social video, not published by the platform",
+      "source": "house"
+    }
+  ],
+  "notes": [
+    "The safe areas are published for ads; organic buttons may differ.",
+    "Everything that must be read belongs inside the box. Pictures may fill the frame."
+  ]
+}

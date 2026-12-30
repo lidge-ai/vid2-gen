@@ -5,13 +5,15 @@ description: Use when a request looks like an existing vid2 example film or temp
 
 # Start from an example
 
-Seven example films ship with vid2 as code plus exact steps; media and renders are made in a workspace. Starting from the closest one is
+Nine example films ship with vid2 as code plus exact steps; media and renders are made in a workspace. Starting from the closest one is
 faster and safer than a blank timeline, because its timing, sound and QA already work. Five `vid2 init` templates cover shorter formats.
 
 ## Pick the closest starting point
 
 | Request looks like | Start from | Length | Needs beyond ffmpeg |
 |---|---|---|---|
+| Product demo from a real recording, 16:9, with music written to the cut; a complete film project | example `table-to-chart` | 18 s | Playwright, music2-gen with `score` |
+| Vertical explainer drawn in motion layers, 9:16, music written to the cut; a complete film project | example `leap-day` | 21 s | music2-gen with `score` |
 | Motion timing, spacing, typing cadence or retained-word kinetic reflow; offline study | example `motion-study` | 11 s | none; silent, bundled fonts |
 | Paper cutout, craft or cute character short; mascots without images | example `opus-astra-paper` | 26 s | music2-gen (optional) |
 | Longer character story, logos or mascots walking as puppets, day-to-night mood | example `claude-codex-dawn` | 74 s | rsvg-convert, your logo files and fonts, music2-gen (optional) |

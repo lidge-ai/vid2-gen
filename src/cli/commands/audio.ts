@@ -9,7 +9,7 @@ import { resolveTimeline } from "../../timeline/index.ts";
 import type { CommandResult } from "../output.ts";
 import type { CommandOption, CommandSpec } from "../registry.ts";
 import { parentCommand } from "../tree.ts";
-import { loadTimeline } from "./timeline-file.ts";
+import { loadTimeline } from "../../pipeline/timeline-file.ts";
 
 type Values = Record<string, unknown>;
 const str = (v: Values, k: string): string | undefined => (typeof v[k] === "string" ? (v[k]) : undefined);

@@ -4,6 +4,7 @@ import { isAbsolute, resolve as resolvePath } from "node:path";
 import { Vid2Error } from "../shared/errors.ts";
 import { framesToSeconds, parseFps, parseSignedLiteral, parseTimeLiteral, toFrames, toSeconds } from "../shared/time.ts";
 import type { BeatGrid, Fps } from "../shared/time.ts";
+import { parseCueSheet } from "../score/cue-sheet.ts";
 import type { Timeline } from "./schema.ts";
 import type { Hud, ResolvedHud } from "./film.ts";
 import type { Effect, Layer, ResolveOptions, ResolvedAudio, ResolvedEffect, ResolvedLayer, ResolvedScene, ResolvedSpan, ResolvedTime, ResolvedTimeline, ResolvedTransition } from "./types.ts";
@@ -70,9 +71,10 @@ function atTime(value: Time, ctx: Context): ResolvedTime {
   return { frame: at, seconds: framesToSeconds(at, ctx.fps) };
 }
 
-function beatGrid(beat: Timeline["beat"], baseDir: string, fps: Fps): BeatGrid | undefined {
-  if (!beat) return undefined;
-  if ("bpm" in beat) return { bpm: beat.bpm, offsetFrames: toFrames(parseTimeLiteral(beat.offset), { fps }, "duration"), meter: beat.meter };
+/** The grid, plus the named positions of a cue sheet (its markers and the start of its silences). */
+function beatGrid(beat: Timeline["beat"], baseDir: string, fps: Fps): { grid?: BeatGrid; markers: Timeline["markers"] } {
+  if (!beat) return { markers: {} };
+  if ("bpm" in beat) return { grid: { bpm: beat.bpm, offsetFrames: toFrames(parseTimeLiteral(beat.offset), { fps }, "duration"), meter: beat.meter }, markers: {} };
   const path = pathFrom(baseDir, beat.map);
   let data: unknown;
   try { data = JSON.parse(readFileSync(path, "utf8")); }
@@ -80,10 +82,15 @@ function beatGrid(beat: Timeline["beat"], baseDir: string, fps: Fps): BeatGrid |
   if (!data || typeof data !== "object" || !("bpm" in data) || typeof data.bpm !== "number" || data.bpm <= 0) {
     throw new Vid2Error("E_SCHEMA", `beat map needs a positive bpm: ${beat.map}`);
   }
+  if ("kind" in data && data.kind === "cue-sheet") {
+    const sheet = parseCueSheet(data, beat.map);
+    return { grid: { bpm: sheet.bpm, offsetFrames: Math.round(sheet.offset * fps.num / fps.den), meter: sheet.meter },
+      markers: Object.fromEntries([...sheet.markers, ...sheet.silences].map((cue) => [cue.id, { bar: cue.bar, beat: cue.beat }])) };
+  }
   // beats.json offset is seconds (040); a legacy offsetFrames key is still read.
   const raw = data as { bpm: number; offset?: number; offsetFrames?: number; meter?: number };
   const offsetFrames = typeof raw.offset === "number" ? Math.round(raw.offset * fps.num / fps.den) : raw.offsetFrames ?? 0;
-  return { bpm: raw.bpm, offsetFrames, meter: raw.meter ?? 4 };
+  return { grid: { bpm: raw.bpm, offsetFrames, meter: raw.meter ?? 4 }, markers: {} };
 }
 
 function span(start: number | string, end: number | string | undefined, sceneFrames: number, sceneStart: number, ctx: Context): ResolvedSpan {
@@ -184,14 +191,17 @@ function placeCaptures(scenes: ResolvedScene[], sources: Timeline["sources"], ct
 
 export function resolveTimeline(t: Timeline, opts: ResolveOptions): ResolvedTimeline {
   const fps = parseFps(t.output.fps);
-  const beat = beatGrid(t.beat, opts.baseDir, fps);
-  const ctx: Context = { fps, markers: t.markers, ...(beat === undefined ? {} : { beat }), ...(opts.events === undefined ? {} : { events: opts.events }) };
+  const { grid: beat, markers: cues } = beatGrid(t.beat, opts.baseDir, fps);
+  const twice = Object.keys(cues).find((id) => Object.hasOwn(t.markers, id));
+  if (twice) throw new Vid2Error("E_SCHEMA", `marker ${twice} is defined in the timeline and in the cue sheet`, { fix: "rename or remove the timeline marker" });
+  const authoredMarkers = { ...cues, ...t.markers };
+  const ctx: Context = { fps, markers: authoredMarkers, ...(beat === undefined ? {} : { beat }), ...(opts.events === undefined ? {} : { events: opts.events }) };
   const sources = Object.fromEntries(Object.entries(t.sources).map(([id, source]) => [id, "path" in source
     ? { ...source, path: pathFrom(opts.baseDir, source.path) }
     : "session" in source ? { ...source, session: pathFrom(opts.baseDir, source.session) } : source])) as Timeline["sources"];
   const fonts = Object.fromEntries(Object.entries(t.fonts).map(([id, font]) => [id, font.path
     ? { ...font, path: pathFrom(opts.baseDir, font.path) } : font])) as Timeline["fonts"];
-  const markers = Object.fromEntries(Object.entries(t.markers).map(([id, value]) => {
+  const markers = Object.fromEntries(Object.entries(authoredMarkers).map(([id, value]) => {
     const n = typeof value === "object" ? barFrame(value.bar, value.beat, ctx) : frame(value, ctx, "position");
     return [id, { frame: n, seconds: framesToSeconds(n, fps) }];
   }));

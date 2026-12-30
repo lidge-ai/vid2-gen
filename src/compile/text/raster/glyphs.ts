@@ -1,6 +1,5 @@
 /** Kerning-aware wrapping and OpenType paths for raster typography. */
-import opentype from "opentype.js";
-import { readFileSync } from "node:fs";
+import { loadFont } from "../../../stage/raster.ts";
 import type { Font, FontPath, Glyph } from "opentype.js";
 import { resolveFont } from "../fonts.ts";
 
@@ -41,14 +40,8 @@ import type { BuildContext, LayerOf } from "../../ir.ts";
 
 type TextLayer = LayerOf<"text">;
 export interface TextLayout { font: Font; lines: string[]; widths: number[]; width: number; height: number; lineHeight: number; ascent: number; size: number; boundaries: number[] }
-const loaded = new Map<string, Font>();
 
-function fontFor(layer: TextLayer, ctx: BuildContext): Font {
-  const path = resolveFont(layer.font, layer.weight, ctx).path;
-  let font = loaded.get(path);
-  if (!font) { font = opentype.parse(readFileSync(path)); loaded.set(path, font); }
-  return font;
-}
+const fontFor = (layer: TextLayer, ctx: BuildContext): Font => loadFont(resolveFont(layer.font, layer.weight, ctx).path);
 
 function wrapLine(text: string, maxWidth: number, font: Font, size: number): string[] {
   if (!Number.isFinite(maxWidth)) return [text];

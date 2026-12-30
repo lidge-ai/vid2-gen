@@ -1,0 +1,40 @@
+{
+  "id": "silent-loop",
+  "name": "Silent loop",
+  "useWhen": "A landing page hero without sound.",
+  "avoidWhen": "The story needs an ending.",
+  "arc": "One action whose end state leads back to its start.",
+  "shots": [
+    {
+      "id": "start",
+      "role": "hook",
+      "bars": 1,
+      "section": "groove",
+      "shows": [
+        "product",
+        "claim"
+      ],
+      "purpose": "The resting state, already understandable."
+    },
+    {
+      "id": "act",
+      "role": "payoff",
+      "bars": 2,
+      "section": "groove",
+      "shows": [
+        "result"
+      ],
+      "purpose": "The one action and its finished state."
+    },
+    {
+      "id": "return",
+      "role": "proof",
+      "bars": 1,
+      "section": "groove",
+      "shows": [
+        "result"
+      ],
+      "purpose": "Back to the resting state."
+    }
+  ]
+}

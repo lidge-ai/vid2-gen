@@ -1,17 +1,14 @@
 /** Shared compile pipeline for the compile and render commands: load → validate → resolve → profile → plan. */
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { readFile } from "node:fs/promises";
-import { compileTimeline, timelineHash, timelineOutput } from "../../compile/index.ts";
+import { compileTimeline, timelineOutput } from "../../compile/index.ts";
 import type { ProfileName, RenderPlan } from "../../compile/index.ts";
 import { locateTools, probeFfmpeg } from "../../probe/index.ts";
 import { applyProfile } from "../../render/index.ts";
 import { cacheDir, Vid2Error } from "../../shared/index.ts";
-import { resolveTimeline, validateTimeline } from "../../timeline/index.ts";
-import { loadTimeline } from "./timeline-file.ts";
+import { cutHash, loadResolvedTimeline, timelineInputs } from "../../pipeline/load.ts";
 import { existsSync } from "node:fs";
-import { materializeSources } from "../../assets/index.ts";
 import { holdWarnings } from "../../assets/hold.ts";
-import { decorateCaptureLayers, loadCaptures } from "../../capture/index.ts";
 
 export function profileOf(value: unknown): ProfileName {
   if (value === undefined) return "final";
@@ -20,29 +17,20 @@ export function profileOf(value: unknown): ProfileName {
 }
 
 export interface PlanOptions { generate?: boolean; placeholders?: boolean }
-export interface PlanLoad { plan: RenderPlan; path: string; warnings: string[] }
+export interface PlanLoad { plan: RenderPlan; path: string; warnings: string[]; cut?: () => Promise<string>; inputs?: string[] }
 
 export async function planFromTimeline(file: string | undefined, cwd: string, profile: ProfileName, opts: PlanOptions = {}): Promise<PlanLoad> {
-  const { timeline: authored, path } = await loadTimeline(file, cwd);
-  const baseDir = dirname(path);
-  const captures = await loadCaptures(authored.sources, baseDir);
-  const authoredIssues = validateTimeline(authored, { baseDir, ...(captures ? { events: captures.events } : {}) });
-  if (authoredIssues.length) throw new Vid2Error("E_INPUT", "timeline validation failed", { details: { issues: authoredIssues } });
-  // Generated sources become local image/video files (050): manifest only, unless --generate.
-  const mode = opts.generate ? "generate" : opts.placeholders ? "placeholders" : "require";
-  const { timeline, warnings, generatedVideos } = await materializeSources(authored, baseDir, { mode });
-  const issues = validateTimeline(timeline, { baseDir, ...(captures ? { events: captures.events } : {}) });
-  if (issues.length) throw new Vid2Error("E_INPUT", "timeline validation failed", { details: { issues } });
-  const base = resolveTimeline(timeline, { baseDir, ...(captures ? { events: captures.events } : {}) });
-  const resolved = captures ? decorateCaptureLayers(base, captures.sessions) : base;
+  // Generated sources: manifest only, unless --generate.
+  const loaded = await loadResolvedTimeline(file, cwd,
+    opts.generate ? "generate" : opts.placeholders ? "placeholders" : "require");
+  const { resolved, path, hash, warnings, generatedVideos } = loaded;
   const tools = locateTools();
   const ffmpeg = await probeFfmpeg({ tools });
-  const hash = timelineHash(resolved);
   const workDir = join(cacheDir("work"), `${hash.slice(0, 16)}-${profile}`);
   const plan = compileTimeline(resolved, { profile, output: applyProfile(timelineOutput(resolved), profile), workDir, ffmpeg,
     ffprobe: tools.ffprobe, timelineHash: hash, timelinePath: file ?? path });
   plan.warnings = holdWarnings(resolved, generatedVideos);
-  return { plan, path, warnings };
+  return { plan, path, warnings, cut: () => cutHash(loaded), inputs: timelineInputs(resolved) };
 }
 
 /** A render input is either a timeline or a plan.json written by vid2 compile. */

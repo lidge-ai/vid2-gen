@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+Film projects: one path from an idea to a checked, signed-off film, with music2 composing to the cut.
+
+- `vid2 film` starts from a few facts (`route`, `choices`, `recipe`), scaffolds a project (`init`) around one manifest, `film.json`, and
+  writes a readable `BIBLE.md`. Nine delivery targets and five story forms ship as data with their limits and sources.
+- `vid2 film score` has music2-gen compose to the shot list and renders it; `vid2 film sync` makes the cut follow an edited song. Both use
+  cue sheet v1 (`schema/cue-sheet.v1.json`), which music2-gen reads and writes too. Needs a music2-gen with `score` and `cues`.
+- `vid2 film check` and `vid2 film ship` test assets and licences, the brief, captions, disclosure, the edit, the file and the music.
+  Each result says whether it was declared, computed from the timeline or measured. `ship` writes evidence bound to the film's SHA-256
+  and phone-size stills. `vid2 film signoff` records a person's decision about that exact file; checks never approve.
+- A timeline's `beat.map` may be a cue sheet; its markers and silences become named timeline markers.
+- `vid2 doctor` reports music2 under `engines`; `vid2 skill install --with-music2` installs its skill too. A Codex plugin manifest and the
+  `vid2-film` skill are new; the direction skill's brief table moved into `film.json`.
+- Two examples, `table-to-chart` (16:9) and `leap-day` (9:16), are complete film projects.
+- Fixed: slam and pop text and click ripples failed to render with ffmpeg 9.1 ("Frame size or format changed").
+- Fixed: with libass (Linux, Windows and most ffmpeg builds) a text `shadow` with blur also blurred the letters.
+- Fixed: recording a second time into the same `.vid2cap` folder could mix frames of both takes into the footage.
+- Fixed: `vid2 qa` measures a text layer's real wrapped box for its margin and contrast warnings instead of guessing one line.
+- Fixed: parallel vid2 processes could read a half-copied font from the shared cache and stop with a range error.
+
 ## 0.6.0 — 2026-10-04
 
 Motion cadence, component validation and a reproducible production study.

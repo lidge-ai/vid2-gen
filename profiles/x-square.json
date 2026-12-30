@@ -1,0 +1,58 @@
+{
+  "id": "x-square",
+  "name": "X post, square",
+  "useWhen": "One object or one screen that should fill more of a phone feed than landscape does.",
+  "output": {
+    "width": 1080,
+    "height": 1080,
+    "fps": 30
+  },
+  "fps": [
+    23,
+    40
+  ],
+  "durationS": {
+    "min": 6,
+    "max": 140,
+    "suggested": [
+      8,
+      30
+    ]
+  },
+  "maxFileMb": 512,
+  "codecs": [
+    "h264"
+  ],
+  "phoneWidthPt": 390,
+  "safe": [
+    {
+      "x": 0.05,
+      "y": 0.05,
+      "width": 0.9,
+      "height": 0.9
+    }
+  ],
+  "sound": "optional",
+  "loudness": {
+    "lufs": -14,
+    "truePeak": -1
+  },
+  "loop": false,
+  "limits": [
+    {
+      "rule": "140 s and 512 MB without Premium",
+      "source": "https://help.x.com/en/using-x/x-videos"
+    },
+    {
+      "rule": "1:1 is a recommended aspect",
+      "source": "https://docs.x.com/x-api/media/quickstart/best-practices"
+    },
+    {
+      "rule": "-14 LUFS and -1 dBTP: common practice for social video, not published by the platform",
+      "source": "house"
+    }
+  ],
+  "notes": [
+    "1 pt on the phone is 2.8 authored px."
+  ]
+}

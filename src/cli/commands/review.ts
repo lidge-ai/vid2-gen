@@ -5,7 +5,7 @@ import { runReview } from "../../review/run.ts";
 import { Vid2Error } from "../../shared/index.ts";
 import { resolveTimeline } from "../../timeline/index.ts";
 import type { CommandSpec } from "../registry.ts";
-import { loadTimeline } from "./timeline-file.ts";
+import { loadTimeline } from "../../pipeline/timeline-file.ts";
 
 function numberOption(values: Record<string, unknown>, name: string, max?: number): number | undefined {
   if (values[name] === undefined) return undefined;

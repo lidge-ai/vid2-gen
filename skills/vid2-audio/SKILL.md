@@ -5,6 +5,8 @@ description: Use for timing and mixing a vid2 soundtrack. Triggers include beat 
 
 # Audio direction
 
+For original music that fits a shot list, use a film project: `vid2 film score` has music2 compose to the planned bars, drops and silences, and its cue sheet becomes the timeline's `beat.map` ([how](../vid2-film/references/score.md)). The rest of this page is for existing tracks, synthesized beds, sound effects and voice.
+
 Pick the soundtrack before final cut timing. A declared grid `beat:{"bpm":120,"offset":"0s","meter":4}` gives 0.5 s beats and 2 s bars. Detect an existing track with `vid2 audio beats song.mp3 --json`; review the detected offset/downbeats, then commit a fixed grid in the timeline. Use `vid2 audio snap 12.3 --bpm 120 --offset 0 --json` as a timing aid. Prefer phrase_flow (2–4 s cuts at phrase boundaries) for explanation, beat_cut (0.5–1 s) only for a short energy burst. Do not put every cut on a kick for 30 s.
 
 A cut at 12 s: `impact` and `click` use `anchor:"start"` so onset meets the cut; `whoosh` uses `anchor:"peak"` so the swell peaks at the cut; `riser` uses `anchor:"end"` so its end lands there. Explicit cue example: `{"at":"12s","sfx":"preset:impact","anchor":"start","volume":0.7}`. Cues can also reference a source ID or `elevenlabs:<prompt>`. `autoCues` adds transition/capture cues when the timeline asks for them; inspect them before adding duplicates.

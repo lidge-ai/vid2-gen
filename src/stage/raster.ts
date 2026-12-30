@@ -1,5 +1,6 @@
 /** Coverage rasterizers for stage content: analytic rounded rectangles, OpenType glyph runs and stroked polylines. */
 import opentype from "opentype.js";
+import { Vid2Error } from "../shared/errors.ts";
 import type { Font, FontPath } from "opentype.js";
 import { readFileSync, statSync } from "node:fs";
 import { rasterizePaths } from "../compile/text/raster/rasterize.ts";
@@ -46,7 +47,9 @@ export function loadFont(path: string): Font {
   const stamp = `${st.size}|${st.mtimeMs}`;
   const hit = fonts.get(path);
   if (hit && hit.stamp === stamp) return hit.font;
-  const font = opentype.parse(readFileSync(path));
+  const bytes = readFileSync(path);
+  if (bytes.toString("latin1", 0, 4) === "ttcf") throw new Vid2Error("E_CAPABILITY", `font collections (.ttc) are not supported: ${path}`, { fix: "use a single .ttf or .otf file of the family in the timeline's fonts" });
+  const font = opentype.parse(bytes);
   fonts.set(path, { font, stamp });
   for (const key of metrics.keys()) if (key.startsWith(path + "|")) metrics.delete(key);
   return font;

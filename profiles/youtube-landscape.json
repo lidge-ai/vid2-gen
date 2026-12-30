@@ -1,0 +1,55 @@
+{
+  "id": "youtube-landscape",
+  "name": "YouTube, landscape",
+  "useWhen": "A longer walkthrough or a film people open on purpose.",
+  "output": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "fps": [
+    23,
+    60
+  ],
+  "durationS": {
+    "min": 10,
+    "max": 900,
+    "suggested": [
+      30,
+      120
+    ]
+  },
+  "maxFileMb": 4096,
+  "codecs": [
+    "h264",
+    "hevc"
+  ],
+  "phoneWidthPt": 390,
+  "safe": [
+    {
+      "x": 0.05,
+      "y": 0.05,
+      "width": 0.9,
+      "height": 0.9
+    }
+  ],
+  "sound": "expected",
+  "loudness": {
+    "lufs": -14,
+    "truePeak": -1
+  },
+  "loop": false,
+  "limits": [
+    {
+      "rule": "1080p: 8 Mbps, H.264 High, 48 kHz audio, fast start",
+      "source": "https://support.google.com/youtube/answer/1722171?hl=en"
+    },
+    {
+      "rule": "-14 LUFS and -1 dBTP: common practice for social video, not published by the platform",
+      "source": "house"
+    }
+  ],
+  "notes": [
+    "Duration and size are house limits; YouTube accepts more."
+  ]
+}
