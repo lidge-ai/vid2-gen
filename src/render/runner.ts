@@ -8,7 +8,7 @@ import { twoPassLoudnorm } from "../audio/loudness.ts";
 import type { Loudness } from "../audio/loudness.ts";
 import { muxAudio } from "../audio/mux.ts";
 import { probeFfmpeg } from "../probe/index.ts";
-import { fpsString, hashJson, Vid2Error } from "../shared/index.ts";
+import { fpsString, hashFile, hashJson, Vid2Error } from "../shared/index.ts";
 import { cacheExists, saveSegmentCache, segmentCacheKey, segmentCachePath } from "./cache.ts";
 import { selectEncoder } from "./encoders.ts";
 import type { EncoderChoice, HardwareRequest } from "./encoders.ts";
@@ -24,7 +24,9 @@ import { StallWatch, stallLimitMs } from "./watchdog.ts";
 export interface RenderEvent { stage: "segment" | "join" | "post" | "stage" | "pretrim"; id?: string; progress?: RenderProgress; message?: string }
 export interface RenderOptions { jobs?: number; signal?: AbortSignal; noCache?: boolean; segments?: string[];
   /** true is the legacy spelling of { mode: "if-possible" }. */
-  hw?: boolean | HardwareRequest; out: string; logger?: (event: RenderEvent) => void }
+  hw?: boolean | HardwareRequest; out: string;
+  /** Content identity of the cut (src/pipeline/load.ts cutHash), stored in the render record for vid2 film ship. */
+  cutHash?: string; logger?: (event: RenderEvent) => void }
 export interface SegmentResult { id: string; cached: boolean; ms: number }
 export interface AudioResult { master: Loudness; delivered: Loudness; durationDelta: number; normalization: string }
 /** The final-encode video encoder; hardware is true only for a probed hardware encoder. */
@@ -267,6 +269,7 @@ export async function renderPlan(plan: RenderPlan, opts: RenderOptions): Promise
   const result: RenderResult = { output: opts.out, seconds: (Date.now() - started) / 1000, segments, warnings,
     manifest: `${opts.out}.render.json`, encoder: encoderUsed(plan, encoder), ...(audio ? { audio } : {}), ...(stages.length ? { stages } : {}) };
   await writeFile(result.manifest, JSON.stringify({ planHash: hashJson(plan), timelineHash: plan.timelineHash,
+    ...(opts.cutHash ? { cutHash: opts.cutHash } : {}), outputSha256: await hashFile(opts.out),
     tool: plan.tool, profile: plan.profile, output: result.output, seconds: result.seconds, segments, encoder: result.encoder,
     warnings: [...new Set([...(plan.warnings ?? []), ...warnings])],
     ...(audio ? { audio: { ...audio, provenance: plan.audio?.provenance ?? [] } } : {}) }, null, 2) + "\n");

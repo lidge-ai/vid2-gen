@@ -50,11 +50,11 @@
   "vid2-film": {
     "files": {
       "SKILL.md": "a140ed58f8429294277b657ed1ef3d66c867b5a23b054e3f8d123c9bfaffe66e",
-      "references/checks.md": "83b39aabf6e50cee9ef7bece3d7128a4735af9dd4aa290d93d69396e265ad293",
+      "references/checks.md": "a1099ab92d3e152b89743a9125aacd3b62a2c45fff2a4036e3d3664e68cc1a5e",
       "references/manifest.md": "33370be7d889dc089e2e4a9230673432d656a41061cbe06499043d69fe552cdd",
       "references/score.md": "f8e06126a46bc322f443235bc75ed831934515e8c400ed56f7b57b70eab779ae"
     },
-    "sha256": "b89908b2c53b30d76c661f887a02b59b2f43b7c943b62bcd1a3505cd5993ecf2"
+    "sha256": "dcd835c4533ae767448c354cf65af60ea09c22f72a7d50e6cf65c7f01cf63b82"
   },
   "vid2-timeline": {
     "files": {

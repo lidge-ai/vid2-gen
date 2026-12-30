@@ -48,11 +48,18 @@ under a noise riser has no visible onset in the full band. A drop also reports i
 a basis (`declared`, `timeline`, `measured`). Missing evidence is `not_run`, never a pass.
 
 - Text is sampled ten times a second: text layers from the end of their entrance, stage-family layers from the compiled scene at 90 %
-  opacity. A caption is readable while all its words are.
+  opacity. Words do not count during a scene transition or under half opacity, and a caption is readable while all its whole words are.
+- `ship` also compares the delivered frame with the same frame rendered without the caption (`src/film/visible.ts`). Covered, transparent and
+  background-coloured words leave no difference; the rest gives their real contrast.
 - `ship` calls `runQa` for the file itself and adds opening detail, still stretches (no cell of a 160 px grey frame moves), whole-frame
   flashes, and the accents in the delivered sound.
-- `qa/ship.json` records SHA-256 of the manifest, video, score and cue sheet and the resolved timeline's hash. F1 compares that hash with the
-  render record.
+- `qa/ship.json` records SHA-256 of the manifest, video, score and cue sheet, and the cut's content hash. The render record
+  (`out/film.mp4.render.json`) holds the file's SHA-256 and `cutHash`: the resolved timeline with project-relative paths plus the SHA-256 of
+  every input. F1 compares both, so a swapped file or clip fails and a moved project does not. `media/score.wav.json` ties the score to the song
+  and cue sheet it was rendered from.
+- Timeline waivers belong to `vid2 qa`. Here they excuse only a black pause of up to one second.
+- Paths vid2 writes must be distinct, inside the project, and not a source; `film init` keeps existing files and `film score` refuses to replace a
+  WAV it did not make.
 
 | Outcome | Exit |
 |---|---:|

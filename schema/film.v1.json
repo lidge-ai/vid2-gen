@@ -307,6 +307,11 @@
                 "type": "number",
                 "exclusiveMinimum": 0
               },
+              "sourceSpeed": {
+                "default": 1,
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
               "label": {
                 "type": "string",
                 "minLength": 1

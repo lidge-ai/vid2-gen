@@ -6,6 +6,8 @@ import { locateTools } from "../probe/index.ts";
 import { compareSheets, measureScore, music2, parseCueSheet, SILENCE_DBFS, withSeconds } from "../score/index.ts";
 import type { CueDifference, CueSheet, Music2Context, ScoreReading } from "../score/index.ts";
 import { Vid2Error } from "../shared/index.ts";
+import { refreshBible } from "./bible.ts";
+import { readReceipt, writeReceipt } from "./receipt.ts";
 import { filmFromSheet, filmSheet } from "./plan.ts";
 import type { ShotChange } from "./plan.ts";
 import { editFilm, readJson, writeJson } from "./project.ts";
@@ -41,6 +43,8 @@ export async function scoreFilm(project: Project, opts: { recompose?: boolean; m
   let composed = false;
   if (score.engine === "music2") {
     const song = project.at(score.song);
+    if (existsSync(audio) && !await readReceipt(audio)) throw new Vid2Error("E_INPUT", `${score.audio} was not made by vid2 film score and would be overwritten`, {
+      fix: 'move it, or set score.engine to "file" to use it as the score' });
     await mkdir(dirname(song), { recursive: true }); await mkdir(dirname(audio), { recursive: true });
     const call = async (args: string[]): Promise<Record<string, unknown>> => { const r = await music2(args, opts.music2); warnings.push(...r.warnings); return r.data; };
     if (opts.recompose || !existsSync(song)) {
@@ -51,6 +55,7 @@ export async function scoreFilm(project: Project, opts: { recompose?: boolean; m
     const differences = compareSheets(plan, parseCueSheet(await readJson(cues, "cue sheet"), score.cues));
     if (differences.length) throw mismatch(differences);
     await call(["render", song, "-o", audio]);
+    await writeReceipt(project);
     await trustAsset(project, score.audio, "Original score composed for this film with music2");
   } else {
     if (!existsSync(audio)) throw new Vid2Error("E_NOT_FOUND", `score audio not found: ${score.audio}`);
@@ -58,6 +63,7 @@ export async function scoreFilm(project: Project, opts: { recompose?: boolean; m
     const differences = compareSheets(plan, parseCueSheet(await readJson(cues, "cue sheet"), score.cues));
     if (differences.length) throw mismatch(differences);
   }
+  await refreshBible(project);
   const reading = await measureScore(audio, plan, locateTools().ffmpeg);
   for (const gap of reading.silences) if (!gap.quiet) warnings.push(`silence ${gap.id} measures ${gap.dbfs} dBFS, needs ${SILENCE_DBFS}`);
   for (const accent of reading.accents) if (!accent.heard) warnings.push(`${accent.kind} ${accent.id} has no attack within 50 ms`);
@@ -97,5 +103,6 @@ export async function syncFilm(project: Project, opts: { dryRun?: boolean; music
   if (moved.length) await writeJson(path, timeline);
   await writeJson(project.at(score.cues), withSeconds(sheet));
   await writeJson(project.at(score.plan), filmSheet(film));
+  await refreshBible(project);
   return { changes, timeline: moved, manual };
 }

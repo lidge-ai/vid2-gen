@@ -2,6 +2,7 @@
 /** A small finished film project that passes every static gate; tests break one thing at a time. */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { sha256 } from "../src/shared/index.ts";
 import { filmSheet, parseFilm } from "../src/film/index.ts";
 
 export const FAKE_MUSIC2 = resolve(import.meta.dirname, "fixtures/film/fake-music2.mjs");
@@ -34,8 +35,11 @@ export function writeProject(dir: string, film: Json, timeline: Json, opts: { cu
   writeFileSync(join(dir, "film.json"), JSON.stringify(film, null, 2));
   writeFileSync(join(dir, "timeline.json"), JSON.stringify(timeline, null, 2));
   if (opts.cues !== false && film["score"].engine !== "none") {
-    writeFileSync(join(dir, "music/cues.json"), JSON.stringify(filmSheet(parseFilm(film, "test")), null, 2));
+    const cues = JSON.stringify(filmSheet(parseFilm(film, "test")), null, 2);
+    writeFileSync(join(dir, "music/cues.json"), cues);
+    writeFileSync(join(dir, "music/song.json"), "{}");
     writeFileSync(join(dir, "media/score.wav"), "placeholder");
+    writeFileSync(join(dir, "media/score.wav.json"), JSON.stringify({ version: 1, song: sha256("{}"), cues: sha256(cues), audio: sha256("placeholder") }));
   }
   return dir;
 }

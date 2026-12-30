@@ -141,5 +141,5 @@ void test("reading time follows the script", () => {
 
 void test("the bible shows what film.json says", () => {
   const text = renderBible(parseFilm(goodFilm(), "t"), targets().find((t) => t.id === "x-landscape")!);
-  for (const needle of ["Paste a table, get a chart.", "| chart | 4.0-8.0 | payoff |", "drop at 1.1", "1 beats silent from 1.4", "media/score.wav"]) assert.ok(text.includes(needle), needle);
+  for (const needle of ["Paste a table, get a chart.", "| chart | 4.0-8.0 | payoff |", "drop at 1.1", "1 beat silent from 1.4", "media/score.wav"]) assert.ok(text.includes(needle), needle);
 });

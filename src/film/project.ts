@@ -1,7 +1,7 @@
 /** A film project folder: film.json and the files it names. */
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, normalize, relative, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import { Vid2Error } from "../shared/index.ts";
 import { FilmSchema } from "./schema.ts";
@@ -36,7 +36,27 @@ export function parseFilm(value: unknown, label: string): Film {
     if (seen.has(id)) throw new Vid2Error("E_SCHEMA", `duplicate id in ${label}: ${id}`);
     seen.add(id);
   }
+  const clash = pathProblem(parsed.data);
+  if (clash) throw new Vid2Error("E_INPUT", `${label}: ${clash}`, { fix: "give every written file its own path inside the project folder" });
   return parsed.data;
+}
+
+/** Files vid2 writes stay inside the project and never share a path with each other, the manifest or a listed asset. */
+function pathProblem(film: Film): string | null {
+  const { score } = film;
+  const written: [string, string][] = [["output", film.output], ["report", film.report], ["signoff", film.signoff], ...(score.engine === "none" ? [] : [["score.plan", score.plan], ["score.cues", score.cues]] as [string, string][]),
+    ...(score.engine === "music2" ? [["score.song", score.song], ["score.audio", score.audio]] as [string, string][] : [])];
+  const key = (path: string): string => normalize(path).split("\\").join("/").toLowerCase();
+  const taken = new Map([[FILM_FILE, "the manifest"], ["bible.md", "BIBLE.md"], [key(film.timeline), "the timeline"]]);
+  if (score.engine === "file") taken.set(key(score.audio), "score.audio");
+  for (const [name, path] of written) {
+    if (isAbsolute(path) || key(path).startsWith("../") || key(path) === "..") return `${name} ${path} is outside the project folder`;
+    const other = taken.get(key(path));
+    if (other) return `${name} ${path} would overwrite ${other}`;
+    taken.set(key(path), name);
+  }
+  const kept = film.assets.find((a) => a.origin !== "music2" && key(a.path) !== key(score.engine === "file" ? score.audio : "") && taken.has(key(a.path)));
+  return kept ? `${taken.get(key(kept.path))} would overwrite the asset ${kept.path}` : null;
 }
 
 /** Load a project from its folder or its film.json. */

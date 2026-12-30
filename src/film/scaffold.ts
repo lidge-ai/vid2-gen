@@ -37,7 +37,7 @@ function timelineOf(shots: Record<string, unknown>[], target: Target, look: Look
   return { $schema: "https://raw.githubusercontent.com/lidge-ai/vid2-gen/main/schema/timeline.v1.json", version: 1, output: { width, height, fps, background: look.background },
     beat: scored ? { map: "music/cues.json" } : { bpm }, sources: scored ? { score: { type: "audio", path: "media/score.wav" } } : {},
     scenes: shots.map((s) => ({ id: s["id"], duration: `${String(s["bars"])}bar`, background: look.background, notes: s["purpose"], layers: [
-      { type: "text", text: s["caption"], x: Math.round(box.x + box.w / 2), y: Math.round(box.y + box.h / 2 + size * 0.4), align: "center", maxWidth: Math.round(box.w), size, font: look.font, weight: look.weight, color: look.ink, animation: "none" }] })),
+      { type: "text", text: s["caption"], x: Math.round(box.x + box.w / 2), y: Math.round(box.y + box.h / 2), align: "center", maxWidth: Math.round(box.w), size, font: look.font, weight: look.weight, color: look.ink, animation: "none" }] })),
     ...(scored ? { audio: { music: { source: "score", fadeOut: "0.2s" }, autoCues: false } } : {}) };
 }
 
@@ -47,6 +47,8 @@ export async function initFilm(dir: string, opts: InitOptions): Promise<{ dir: s
   const genre = opts.genre ?? (target.sound === "none" ? "none" : "house");
   const defaults = scoreDefaults(genre); const bpm = opts.bpm ?? defaults.bpm;
   if (existsSync(dir) && (await readdir(dir)).length && !opts.force) throw new Vid2Error("E_INPUT", `destination is not empty: ${dir}`, { fix: "choose an empty folder or pass --force" });
+  const taken = [FILM_FILE, "timeline.json"].find((file) => existsSync(join(dir, file)));
+  if (taken) throw new Vid2Error("E_INPUT", `${taken} already exists in ${dir}`, { fix: "work on that project, or choose another folder" });
   const bars = opts.seconds === undefined ? form.shots.map((s) => s.bars) : fitForm(form, bpm, 4, opts.seconds);
   const shots = shotsOf(form, bars);
   const scored = genre !== "none";
@@ -58,7 +60,8 @@ export async function initFilm(dir: string, opts: InitOptions): Promise<{ dir: s
   await mkdir(join(dir, "media"), { recursive: true }); await mkdir(join(dir, "music"), { recursive: true });
   await writeJson(join(dir, FILM_FILE), film);
   await writeJson(join(dir, "timeline.json"), timelineOf(shots, target, look, scored, bpm));
-  await writeFile(join(dir, "BIBLE.md"), renderBible(parseFilm(film, FILM_FILE), target));
-  await writeFile(join(dir, ".gitignore"), "out/\nqa/\nmedia/score.wav\n*.vid2cap/.tmp/\n");
-  return { dir, files: [FILM_FILE, "timeline.json", "BIBLE.md", ".gitignore"], film };
+  const extra: [string, string][] = [["BIBLE.md", renderBible(parseFilm(film, FILM_FILE), target)], [".gitignore", "out/\nqa/\nmedia/score.wav\nmedia/score.wav.json\n"]];
+  const written = extra.filter(([file]) => !existsSync(join(dir, file)));
+  for (const [file, text] of written) await writeFile(join(dir, file), text);
+  return { dir, files: [FILM_FILE, "timeline.json", ...written.map(([file]) => file)], film };
 }

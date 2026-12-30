@@ -9,7 +9,7 @@ import { STAGE_FAMILY, compositeLayers, inputRegistry } from "../segment.ts";
 
 export interface StageTextBox { absoluteFrame: number; x: number; y: number; width: number; height: number; color: string; size: number; sceneId: string }
 
-function context(t: ResolvedTimeline, scene: ResolvedTimeline["scenes"][number], stages: Map<string, StageRender>): BuildContext {
+export function measureContext(t: ResolvedTimeline, scene: ResolvedTimeline["scenes"][number], stages: Map<string, StageRender>): BuildContext {
   return { graph: new GraphBuilder(), inputs: inputRegistry(), width: t.width, height: t.height, scale: 1, fps: t.fps, rate: 1, frames: scene.frames,
     renderFrames: scene.frames, background: "#000000", oversample: 1, profile: "final", sceneId: scene.id, sources: t.sources, fonts: t.fonts,
     workDir: cacheDir("qa-fonts"), pngDir: cacheDir("png"), textBackend: "raster", stages, stageEvents: [], ...(t.beat ? { beat: t.beat } : {}) };
@@ -21,7 +21,7 @@ function stageSpecs(t: ResolvedTimeline): StageLayerSpec[] {
   return t.scenes.flatMap((scene) => scene.layers.flatMap((layer, layerIndex) => {
     if (!STAGE_FAMILY.has(layer.type)) return [];
     const stages = new Map<string, StageRender>();
-    compositeLayers(context(t, scene, stages), "0:v", [layer]);
+    compositeLayers(measureContext(t, scene, stages), "0:v", [layer]);
     return [...stages.values()].map(({ spec }) => ({ scene, layer, layerIndex, spec }));
   }));
 }

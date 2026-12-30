@@ -1,8 +1,7 @@
 /** vid2 film: the production path from a claim to a checked, signed-off film (structure/film.md). */
-import { writeFile } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 import { z } from "zod";
-import { checkFilm, choiceFor, choices, FilmSchema, filmSheet, initFilm, loadProject, MOODS, NOT_CHECKED, PLACES, plannedShots, recipeById, RECIPES, renderBible, renderChecks,
+import { checkFilm, choiceFor, choices, FilmSchema, filmSheet, initFilm, loadProject, MOODS, NOT_CHECKED, PLACES, plannedShots, recipeById, RECIPES, refreshBible, renderChecks,
   routeFilm, scoreFilm, shipFilm, shown, signFilm, SUBJECTS, syncFilm, writePlan } from "../../film/index.ts";
 import type { ShipStatus } from "../../film/index.ts";
 import { renderPlan } from "../../render/index.ts";
@@ -68,7 +67,7 @@ const initSpec: CommandSpec = {
   usage: "vid2 film init <dir> [--target x-landscape] [--form result-first] [--genre house] [options] [--json]",
   description: "vid2 film choices target, form and look list the ids. The draft fails vid2 film check until every TODO is filled in.",
   options: { target: option("<id>", "Delivery target", "x-landscape"), form: option("<id>", "Story form", "result-first"), genre: option("<id|none>", "music2 genre", "house, none for web-loop"), bpm: option("<n>", "Tempo", "the genre's usual tempo"),
-    seconds: option("<s>", "Fit the form to this length"), title: option("<text>", "Film title", "the folder name"), claim: option("<text>", "The one claim"), look: option("<id>", "Starting colours and type (vid2 film choices look)", "paper"), force: { type: "boolean", description: "Write into a folder that is not empty" } },
+    seconds: option("<s>", "Fit the form to this length"), title: option("<text>", "Film title", "the folder name"), claim: option("<text>", "The one claim"), look: option("<id>", "Starting colours and type (vid2 film choices look)", "paper"), force: { type: "boolean", description: "Write into a folder that is not empty; existing files are kept, and an existing film is refused" } },
   examples: ["vid2 film init my-film --target vertical-safe --form one-idea --genre lofi_hiphop --seconds 24"],
   async run(ctx) {
     if (ctx.args.length !== 1) throw new Vid2Error("E_INPUT", "film init needs one folder", { fix: "vid2 film init my-film" });
@@ -90,10 +89,9 @@ const planSpec: CommandSpec = {
 };
 
 const bibleSpec: CommandSpec = {
-  name: "bible", summary: "Write film.json as a page people can read", usage: `vid2 film bible ${DIR} [--json]`, options: {}, examples: ["vid2 film bible my-film"],
+  name: "bible", summary: "Write film.json as a page people can read (score, sync and ship refresh it too)", usage: `vid2 film bible ${DIR} [--json]`, options: {}, examples: ["vid2 film bible my-film"],
   async run(ctx) {
-    const p = await project(ctx, "bible"); const path = join(p.dir, "BIBLE.md");
-    await writeFile(path, renderBible(p.film, p.target));
+    const p = await project(ctx, "bible"); const path = await refreshBible(p, { force: true });
     return { command: "film bible", data: { path }, artifacts: [path], text: path };
   },
 };
@@ -137,8 +135,8 @@ const checkSpec: CommandSpec = {
 };
 
 async function renderFilm(ctx: RunContext, dir: string, timeline: string, out: string): Promise<void> {
-  const { plan } = await planFromTimeline(timeline, dir, "final");
-  await renderPlan(plan, { out, logger: (e) => { if (!ctx.json && e.message) ctx.stderr.write(`${e.stage}: ${e.message}\n`); } });
+  const { plan, cut } = await planFromTimeline(timeline, dir, "final");
+  await renderPlan(plan, { out, cutHash: await cut!(), logger: (e) => { if (!ctx.json && e.message) ctx.stderr.write(`${e.stage}: ${e.message}\n`); } });
 }
 
 const shipSpec: CommandSpec = {

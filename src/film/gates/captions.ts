@@ -6,6 +6,7 @@ import { check, skipped } from "../report.ts";
 import type { FilmCheck } from "../report.ts";
 import { readingSeconds } from "../text.ts";
 import type { ReadableText } from "../text.ts";
+import type { WordsReading } from "../visible.ts";
 
 /** House rules on top of Apple's 11 pt minimum for app text: the words that carry a shot are larger, small print may be smaller. */
 export const CAPTION_PT = 14;
@@ -24,6 +25,14 @@ export function safeShare(box: Pick<ReadableText, "x" | "y" | "width" | "height"
 }
 
 const name = (view: ShotView): string => `shot ${view.shot.id}`;
+
+export function measuredCaptionChecks(readings: WordsReading[] | null): FilmCheck[] {
+  const title = "The words are visible in the picture";
+  if (!readings) return [skipped("C8", title, "measured", "not_run", "no rendered film")];
+  if (!readings.length) return [skipped("C8", title, "measured", "not_applicable", "no captions or labels")];
+  const bad = readings.filter((r) => !r.visible).map((r) => `shot ${r.shot}: ${r.what} "${r.text}" at ${r.atS} s ${r.ink < 0.02 ? "is covered, transparent or the colour of its background" : `has contrast ${r.contrast}:1, needs ${r.needs}:1`}`);
+  return [check("C8", title, "measured", bad, `${readings.length} samples, lowest contrast ${Math.min(...readings.map((r) => r.contrast))}:1`, { measured: { readings } })];
+}
 
 export function captionChecks(ctx: FilmContext): FilmCheck[] {
   const { target } = ctx.project;
@@ -56,6 +65,7 @@ export function captionChecks(ctx: FilmContext): FilmCheck[] {
     check("C3", "Captions are large enough on a phone", "timeline", small, `every caption is at least ${CAPTION_PT} pt when the film is ${target.phoneWidthPt} pt wide`),
     check("C4", "Captions stay clear of the platform's buttons", "timeline", unsafe, `inside the safe area of ${target.id}`),
     check("C5", "Small print is still legible", "timeline", [...fine].slice(0, 8).map(([where, size]) => `${where} is ${size} pt, under ${SMALL_PT} pt`), "no text under 9 pt", { severity: "warn" }),
+    check("C7", "The fonts have every letter", "timeline", ctx.text.boxes, "no empty boxes", { fix: "add a font file with that script under fonts in the timeline and use its id" }),
     voiced.length ? check("C6", "Spoken lines are also written", "timeline", silent.map((v) => `voice at ${v.seconds.toFixed(1)} s has no caption in its shot`), `${voiced.length} voice lines over captioned shots`)
       : skipped("C6", "Spoken lines are also written", "timeline", "not_applicable", "no voice"),
   ];

@@ -61,7 +61,7 @@ export function editChecks(ctx: FilmContext): FilmCheck[] {
   if (ctx.shots.some((v, i) => v.shot.role === "endcard" && i < ctx.shots.length - 1)) endings.push("an end card sits before the last shot");
   return [
     check("E1", "The cut follows the shot list", "timeline", structure(ctx), `${ctx.shots.length} shots on their planned bars`,
-      { fix: "one scene per shot id (or list scenes in the shot), with durations in bars, e.g. \"2bar\"" }),
+      { fix: "one scene per shot id (or list scenes in the shot), with durations in bars, e.g. \"2bar\"; a crossfade overlaps scenes, so add its length to the scene before it" }),
     check("E2", `Claim or product within ${HOOK_S} s`, "timeline", !first ? ["no shot puts its claim, product or result on screen"] : first.s > HOOK_S ? [`first appears at ${first.s.toFixed(1)} s in shot ${first.id}`] : [],
       first ? `shot ${first.id} at ${first.s.toFixed(1)} s` : ""),
     check("E3", "The result is shown finished", "timeline", pay, payoffs.map((v) => `${v.shot.id}: ${v.shot.endState}`).join("; ")),

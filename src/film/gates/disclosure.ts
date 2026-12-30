@@ -15,9 +15,15 @@ const SAYS: Record<"speed" | "recreated" | "simulated" | "generated", RegExp> = 
   generated: /\bAI\b|generated|생성/i,
 };
 
-function mediaOf(view: ShotView, ctx: FilmContext): { type: string; source: string; speed: number }[] {
-  return view.scenes.flatMap((scene) => scene.layers.flatMap((layer) => (layer.type === "media"
-    ? [{ type: ctx.loaded.authored.sources[layer.source]?.type ?? "unknown", source: layer.source, speed: layer.speed }] : [])));
+type Shown = { type: string; speed: number };
+/** Everything pictorial in the shot: media and overlay layers, images inside stage layers, scene backgrounds and film-wide overlays. */
+function mediaOf(view: ShotView, ctx: FilmContext): Shown[] {
+  const { sources, overlays } = ctx.loaded.authored;
+  const by = (id: string, speed = 1): Shown[] => (Object.hasOwn(sources, id) && sources[id]!.type !== "color" ? [{ type: sources[id]!.type, speed }] : []);
+  const wide = overlays.flatMap((o) => (o.type === "overlay" ? by(o.source) : []));
+  return [...(view.scenes.length ? wide : []), ...view.scenes.flatMap((scene) => [...(scene.background ? by(scene.background) : []), ...scene.layers.flatMap((layer) =>
+    layer.type === "media" ? by(layer.source, layer.speed) : layer.type === "overlay" ? by(layer.source) :
+      layer.type === "stage" ? layer.nodes.flatMap((n) => (n.kind === "image" ? by(n.source) : [])) : [])])];
 }
 
 function truthProblems(shot: Shot, media: ReturnType<typeof mediaOf>): string[] {
@@ -34,13 +40,13 @@ export function disclosureChecks(ctx: FilmContext): FilmCheck[] {
   const kinds: string[] = []; const speeds: string[] = []; const labels: string[] = [];
   let labelled = 0;
   for (const view of ctx.shots) {
-    const { shot } = view; const { kind, speed, label } = shot.truth;
+    const { shot } = view; const { kind, speed, sourceSpeed, label } = shot.truth;
     const media = mediaOf(view, ctx);
     kinds.push(...truthProblems(shot, media));
     const played = [...new Set(media.filter((m) => m.type === "capture" || m.type === "video").map((m) => m.speed))];
     // Footage may play slower or at mixed speeds; the declared speed is the fastest one a viewer sees.
-    const fastest = Math.max(1, ...played);
-    if (Math.abs(fastest - Math.max(1, speed)) > 0.01) speeds.push(`shot ${shot.id}: footage plays at ${fastest}x, the manifest says ${speed}x`);
+    const fastest = Math.round(Math.max(1, ...played.map((s) => s * sourceSpeed)) * 100) / 100;
+    if (Math.abs(fastest - Math.max(1, speed)) > 0.01) speeds.push(`shot ${shot.id}: footage plays at ${fastest}x, the manifest says ${speed}x (sourceSpeed declares speed-up already in the file)`);
     const needs = [...(speed > 1.05 || fastest > 1.05 ? ["speed" as const] : []), ...(kind === "recreated" || kind === "simulated" || kind === "generated" ? [kind] : [])];
     if (!needs.length) continue;
     labelled++;

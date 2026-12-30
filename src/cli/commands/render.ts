@@ -31,7 +31,7 @@ export const render: CommandSpec = {
   },
   async run({ args, values, cwd, stderr, json }) {
     if (args.length !== 1) throw new Vid2Error("E_INPUT", "render needs one timeline or plan path");
-    const { plan, path, warnings: planWarnings } = await loadPlanOrTimeline(args[0], cwd, profileOf(values["profile"]),
+    const { plan, path, warnings: planWarnings, cut } = await loadPlanOrTimeline(args[0], cwd, profileOf(values["profile"]),
       { generate: values["generate"] === true, placeholders: values["placeholders"] === true });
     const out = typeof values["out"] === "string" ? resolve(cwd, values["out"]) : path.replace(/(\.plan)?\.json$/i, "") + ".mp4";
     const controller = new AbortController();
@@ -40,7 +40,7 @@ export const render: CommandSpec = {
     try {
       const n = jobs(values["jobs"]);
       const hw = hardwareRequest({ hw: values["hw"], accel: values["hw-accel"], family: values["hw-encoder"] });
-      const result = await renderPlan(plan, { out, signal: controller.signal, noCache: values["no-cache"] === true, hw,
+      const result = await renderPlan(plan, { out, signal: controller.signal, ...(cut && plan.profile === "final" ? { cutHash: await cut() } : {}), noCache: values["no-cache"] === true, hw,
         ...(n === undefined ? {} : { jobs: n }),
         ...(Array.isArray(values["segments"]) ? { segments: values["segments"] as string[] } : {}),
         logger: (e) => { if (!json && e.message) stderr.write(`${e.stage}: ${e.message}\n`); } });

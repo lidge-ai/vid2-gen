@@ -10,7 +10,7 @@ import type { RasterTextImage } from "../text/raster/image.ts";
 
 type TextLayer = LayerOf<"text">;
 
-function anchor(layer: TextLayer, ctx: BuildContext, image: RasterTextImage): { x: number; y: number } {
+export function anchor(layer: TextLayer, ctx: BuildContext, image: RasterTextImage): { x: number; y: number } {
   const x = layer.x === "center" ? ctx.width / 2 : layer.x * ctx.scale;
   const y = layer.y === "center" ? ctx.height / 2 : layer.y * ctx.scale;
   return { x: layer.align === "left" ? x - image.inkLeft : layer.align === "right" ? x - image.inkLeft - image.inkWidth

@@ -4,7 +4,7 @@ export { choiceFor, choices } from "./choices.ts";
 export { MOODS, PLACES, routeFilm, SUBJECTS } from "./route.ts";
 export { recipeById, RECIPES } from "./recipes.ts";
 export { initFilm } from "./scaffold.ts";
-export { renderBible } from "./bible.ts";
+export { refreshBible, renderBible } from "./bible.ts";
 export { filmSheet, plannedShots } from "./plan.ts";
 export { loadProject, parseFilm, shown } from "./project.ts";
 export type { Project } from "./project.ts";

@@ -37,7 +37,7 @@ export function settledTextBoxes(spec: StageSpec): TextBox[] {
   return [...found.values()];
 }
 
-export interface VisibleText { text: string; x: number; y: number; width: number; height: number; size: number; color: string }
+export interface VisibleText { text: string; x: number; y: number; width: number; height: number; size: number; color: string; font: string }
 
 /** Every fully visible text node (opacity >= 0.9) at one stage frame, in declaration order. */
 export function visibleTexts(spec: StageSpec, frames: readonly number[]): Map<number, VisibleText[]> {
@@ -53,7 +53,7 @@ export function visibleTexts(spec: StageSpec, frames: readonly number[]): Map<nu
       const now = nodeAt(node, index, f, spec.fps);
       if (now.kind !== "text") return [];
       const r = item.rect;
-      return [{ text: now.text, x: r.x0, y: r.y0, width: r.x1 - r.x0, height: r.y1 - r.y0, size: now.size * now.scale, color: now.color }];
+      return [{ text: now.text, x: r.x0, y: r.y0, width: r.x1 - r.x0, height: r.y1 - r.y0, size: now.size * now.scale, color: now.color, font: now.font }];
     }));
   }
   return out;

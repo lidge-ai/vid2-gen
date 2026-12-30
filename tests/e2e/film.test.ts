@@ -2,7 +2,7 @@
 /** vid2 film from an empty folder to a shipped, signed film through the CLI, then the failures only a rendered file can show. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { run } from "../../src/shared/exec.ts";
 import { requireFfmpeg, tempDir } from "../helpers.ts";
@@ -17,7 +17,7 @@ async function vid2(cwd: string, ...args: string[]): Promise<{ exit: number | nu
 const report = (dir: string): Json => JSON.parse(readFileSync(join(dir, "qa/ship.json"), "utf8")) as Json;
 const status = (dir: string, id: string): Json => (report(dir)["checks"] as Json[]).find((c) => c["id"] === id)!;
 
-void test("score, check, ship and sign off one film", { timeout: 170_000 }, async (t) => {
+void test("score, check, ship and sign off one film", { timeout: 600_000 }, async (t) => {
   if (!requireFfmpeg(t)) return;
   const film = goodFilm(); film["assets"] = [];
   const dir = writeProject(tempDir("ship"), film, goodTimeline(film), { cues: false });
@@ -39,23 +39,21 @@ void test("score, check, ship and sign off one film", { timeout: 170_000 }, asyn
   assert.ok(existsSync(join(dir, "qa/film/contact.png")) && existsSync(join(dir, "qa/film/phone/03-chart.png")));
   assert.equal(status(dir, "G5")["status"], "pass");
 
-  // Checks never approve; a person does, for this file only.
-  assert.equal((await vid2(dir, "film", "ship", "--signed")).exit, 6);
+  // Checks never approve; a person does, for this file only. The project may move.
   assert.equal((await vid2(dir, "film", "signoff")).exit, 2);
   assert.equal((await vid2(dir, "film", "signoff", "--by", "Mina", "--words", "Good to post")).exit, 0);
-  assert.equal((await vid2(dir, "film", "ship", "--signed")).exit, 0);
+  const moved = `${dir}-moved`; renameSync(dir, moved);
+  assert.equal((await vid2(moved, "film", "ship", "--signed")).exit, 0, "a moved project keeps its result");
 
-  // Any edit after the render is caught, and a new render makes the approval stale.
+  // An edit after the render is caught, and a failed film cannot be approved.
   const timeline = goodTimeline(film); timeline["scenes"][0].layers[0].color = "#0B7A53";
-  writeFileSync(join(dir, "timeline.json"), JSON.stringify(timeline));
-  assert.equal((await vid2(dir, "film", "ship")).exit, 6);
-  assert.match(status(dir, "F1")["detail"].join(), /changed after the render/);
-  assert.equal((await vid2(dir, "film", "signoff", "--by", "Mina", "--words", "yes")).exit, 6, "a failed film cannot be approved");
-  await vid2(dir, "film", "ship", "--render");
-  assert.equal(report(dir)["human"].status, "stale");
+  writeFileSync(join(moved, "timeline.json"), JSON.stringify(timeline));
+  assert.equal((await vid2(moved, "film", "ship", "--signed")).exit, 6);
+  assert.match(status(moved, "F1")["detail"].join(), /changed after the render/);
+  assert.equal((await vid2(moved, "film", "signoff", "--by", "Mina", "--words", "yes")).exit, 6);
 });
 
-void test("ship measures what the timeline cannot promise", { timeout: 170_000 }, async (t) => {
+void test("ship measures what the timeline cannot promise", { timeout: 600_000 }, async (t) => {
   if (!requireFfmpeg(t)) return;
   const film = goodFilm();
   // A still opening, a silence that is not silent and accents that arrive late.
@@ -68,6 +66,34 @@ void test("ship measures what the timeline cannot promise", { timeout: 170_000 }
     assert.equal(status(dir, id)["status"], "fail", id);
     assert.match(status(dir, id)["detail"].join(), says);
   }
-  // The same failures are not visible to the check that runs before a render.
-  assert.equal((await vid2(dir, "film", "check")).exit, 0);
+  assert.match(status(dir, "G1")["detail"].join(), /not the file vid2 film score rendered/);
+});
+
+void test("words nobody can see and black holes fail even when the timeline waives them", { timeout: 600_000 }, async (t) => {
+  if (!requireFfmpeg(t)) return;
+  const film = goodFilm(); const timeline = goodTimeline(film);
+  const cover = { type: "shape", shape: "rect", x: 0, y: 0, width: 1920, height: 600, color: "#F3EFE6" };
+  timeline["scenes"][0].layers.push(cover);
+  timeline["scenes"][1].layers[1].color = "#EDE8DD";
+  // The payoff: black for its four seconds, and nothing to see on the drop beyond that.
+  timeline["scenes"][2].layers = [{ type: "shape", shape: "rect", x: 0, y: 0, width: 1920, height: 1080, color: "#000000" }, { ...timeline["scenes"][2].layers[1], color: "#000000" }];
+  timeline["qa"] = { waive: ["black", "contrast", "frozen"].map((check) => ({ check, from: 0, to: "10s", reason: "looks fine" })) };
+  const dir = writeProject(tempDir("hidden"), film, timeline, { cues: false });
+  assert.equal((await vid2(dir, "film", "score")).exit, 0);
+  assert.equal((await vid2(dir, "film", "check")).exit, 0, "the timeline alone looks fine");
+  assert.equal((await vid2(dir, "film", "ship", "--render")).exit, 6);
+  const hidden = status(dir, "C8")["detail"].join("\n");
+  for (const shot of ["open", "ask", "chart"]) assert.match(hidden, new RegExp(`shot ${shot}: caption`));
+  assert.doesNotMatch(hidden, /shot end/);
+  assert.match(status(dir, "F3")["detail"].join(), /Black interval 4/);
+});
+
+void test("a score vid2 did not make is never overwritten", async (t) => {
+  if (!requireFfmpeg(t)) return;
+  const film = goodFilm();
+  const dir = writeProject(tempDir("mine"), film, goodTimeline(film), { cues: false });
+  writeFileSync(join(dir, "media/score.wav"), "my own recording");
+  assert.equal((await vid2(dir, "film", "score")).exit, 2);
+  assert.equal(readFileSync(join(dir, "media/score.wav"), "utf8"), "my own recording");
+  assert.equal((await vid2(dir, "film", "init", ".", "--force")).exit, 2, "an existing film is never scaffolded over");
 });

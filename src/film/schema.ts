@@ -36,7 +36,9 @@ export const Shot = z.strictObject({
   caption: Text.optional(), captionless: Text.optional(),
   /** Payoff shots: what is finished on screen at the end of the shot. */
   endState: Text.optional(),
-  truth: z.strictObject({ kind: z.enum(TRUTH_KINDS), speed: z.number().positive().default(1), label: Text.optional() }),
+  truth: z.strictObject({ kind: z.enum(TRUTH_KINDS), speed: z.number().positive().default(1),
+    /** How much the file itself was sped up before it was imported; speed is what the viewer sees in total. */
+    sourceSpeed: z.number().positive().default(1), label: Text.optional() }),
   /** Timeline scenes that make up the shot; default: the scene with the shot's id. */
   scenes: z.array(Text).min(1).optional(),
   section: z.enum(SECTION_ROLES).default("groove"), cues: z.array(ShotCue).default([]), silences: z.array(ShotSilence).default([]),

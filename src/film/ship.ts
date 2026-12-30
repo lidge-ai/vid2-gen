@@ -2,18 +2,23 @@
 import { existsSync, statSync } from "node:fs";
 import { copyFile, mkdir, rm } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
+import { z } from "zod";
 import { decodeMono22k } from "../audio/beats.ts";
 import { locateTools } from "../probe/index.ts";
 import { frameArgs, mapLimit } from "../qa/artifacts.ts";
 import { runQa } from "../qa/run.ts";
 import { hashFile, packageVersion, runChecked } from "../shared/index.ts";
 import { readScore } from "../score/index.ts";
+import { cutHash } from "../pipeline/load.ts";
 import { loadTimeline } from "../pipeline/timeline-file.ts";
+import { readWords } from "./visible.ts";
+import type { WordsReading } from "./visible.ts";
+import { refreshBible } from "./bible.ts";
 import { loadContext, loadProblem } from "./context.ts";
 import type { FilmContext } from "./context.ts";
 import { assetChecks } from "./gates/assets.ts";
 import { briefChecks } from "./gates/brief.ts";
-import { captionChecks } from "./gates/captions.ts";
+import { captionChecks, measuredCaptionChecks } from "./gates/captions.ts";
 import { disclosureChecks } from "./gates/disclosure.ts";
 import { editChecks, measuredEditChecks } from "./gates/edit.ts";
 import { fileChecks } from "./gates/file.ts";
@@ -31,7 +36,7 @@ import type { SignoffState } from "./signoff.ts";
 export type ShipStatus = "pass" | "fail" | "incomplete";
 export interface ShipReport {
   version: 1; tool: string; title: string; target: string; status: ShipStatus; at: string;
-  evidence: { film: string; timeline: string; video: string | null; score: string | null; cues: string | null };
+  evidence: { film: string; timeline: string | null; video: string | null; score: string | null; cues: string | null };
   gates: GateSummary[]; checks: FilmCheck[]; human: SignoffState; notChecked: readonly string[]; artifacts: Record<string, string>;
 }
 
@@ -71,11 +76,16 @@ async function phoneStills(ctx: FilmContext, video: string, ffmpeg: string, fram
   return dir;
 }
 
+const RenderRecord = z.looseObject({ cutHash: z.string().optional(), outputSha256: z.string().optional(), profile: z.string().optional() });
+
 async function renderedFile(ctx: FilmContext, video: string, out: string): Promise<RenderedFile> {
   const tools = locateTools();
-  const qa = await runQa({ video, timeline: ctx.loaded.resolved, out, ffmpeg: tools.ffmpeg, ffprobe: tools.ffprobe });
-  const record = existsSync(`${video}.render.json`) ? await readJson(`${video}.render.json`, "render record") as { timelineHash?: string; profile?: string; output?: string } : {};
-  return { bytes: statSync(video).size, qa, renderedHash: record.timelineHash ?? null, profile: record.profile ?? null, currentHash: ctx.loaded.hash };
+  // Waivers are for vid2 qa; here they are shown, not obeyed.
+  const timeline = { ...ctx.loaded.resolved, qa: { waivers: [] } };
+  const qa = await runQa({ video, timeline, out, ffmpeg: tools.ffmpeg, ffprobe: tools.ffprobe });
+  const record = existsSync(`${video}.render.json`) ? RenderRecord.safeParse(await readJson(`${video}.render.json`, "render record")).data ?? null : null;
+  return { bytes: statSync(video).size, qa, cut: await cutHash(ctx.loaded), video: await hashFile(video), record: record && { cut: record.cutHash, sha256: record.outputSha256, profile: record.profile },
+    waived: ctx.loaded.resolved.qa.waivers.map((w) => ({ check: w.check, range: [w.fromS, w.toS], reason: w.reason })) };
 }
 
 export async function shipFilm(project: Project): Promise<ShipReport> {
@@ -87,12 +97,14 @@ export async function shipFilm(project: Project): Promise<ShipReport> {
   const ready = ctx !== null && existsSync(video);
   const artifacts: Record<string, string> = {};
   let file: RenderedFile | null = null; let picture = null;
+  let words: WordsReading[] | null = null;
   const heard: HeardScore = { score: null, film: null };
   const audio = film.score.engine === "none" ? null : project.at(film.score.audio);
   if (ready) {
     const { ffmpeg } = locateTools();
     file = await renderedFile(ctx, video, evidence);
     picture = await measureVideo(video, ffmpeg, ctx.fps, file.qa.facts);
+    words = await readWords(ctx, video, file.qa.facts.frames, locateTools());
     artifacts["contact"] = shown(project, join(evidence, "contact.png"));
     artifacts["phone"] = shown(project, await phoneStills(ctx, video, ffmpeg, file.qa.facts.frames, evidence));
     if (ctx.sheet && audio && existsSync(audio) && file.qa.facts.audio) {
@@ -100,15 +112,16 @@ export async function shipFilm(project: Project): Promise<ShipReport> {
       heard.film = readScore(await decodeMono22k(video, ffmpeg), ctx.sheet);
     }
   }
-  if (ctx) checks.push(...measuredEditChecks(ctx, picture), ...measuredGrooveChecks(ctx, heard));
+  if (ctx) checks.push(...measuredEditChecks(ctx, picture), ...measuredGrooveChecks(ctx, heard, picture), ...measuredCaptionChecks(words));
   checks.push(...fileChecks(project.target, file, film.score.engine !== "none"));
   checks.sort((a, b) => a.id.localeCompare(b.id));
   const hash = async (path: string | null): Promise<string | null> => (path && existsSync(path) ? hashFile(path) : null);
   const videoHash = await hash(video);
   const human = await signoffState(project, videoHash);
   const result: ShipReport = { version: 1, tool: `vid2 ${packageVersion()}`, title: film.title, target: film.target, status: statusOf(checks), at: new Date().toISOString(),
-    evidence: { film: (await hash(project.path))!, timeline: ctx?.loaded.hash ?? "", video: videoHash, score: await hash(audio), cues: await hash(film.score.engine === "none" ? null : project.at(film.score.cues)) },
+    evidence: { film: (await hash(project.path))!, timeline: file?.cut ?? null, video: videoHash, score: await hash(audio), cues: await hash(film.score.engine === "none" ? null : project.at(film.score.cues)) },
     gates: gateSummary(checks), checks, human, notChecked: NOT_CHECKED, artifacts };
+  await refreshBible(project);
   await writeJson(report, result);
   if (ready) await copyFile(report, join(evidence, "ship.json"));
   return result;

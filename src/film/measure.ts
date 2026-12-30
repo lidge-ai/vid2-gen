@@ -1,7 +1,9 @@
 /** Measurements of the rendered picture that vid2 qa does not make: opening detail, still stretches from 1.5 s, whole-frame flashes. */
 import { runChecked } from "../shared/index.ts";
 
-export interface VideoReading { seconds: number; openingDetail: number; stills: [number, number][]; flashes: { max: number; atS: number } }
+export interface VideoReading { seconds: number; openingDetail: number; stills: [number, number][]; flashes: { max: number; atS: number };
+  /** Share of the picture that changes across a frame, and the most it changes over the same span shortly before. */
+  changeAt(frame: number): { share: number; before: number } }
 
 const luminance = (y: number): number => { const v = y / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
 
@@ -40,6 +42,14 @@ export function stillRuns(frames: Uint8Array[], fps: number): [number, number][]
   return runs;
 }
 
+const CHANGE_LEVEL = 12;
+export function changeAt(frames: Uint8Array[], frame: number): { share: number; before: number } {
+  const pick = (i: number): Uint8Array => frames[Math.max(0, Math.min(frames.length - 1, i))]!;
+  const share = (at: number): number => { const a = pick(at - 2); const b = pick(at + 4); let n = 0; for (let k = 0; k < a.length; k++) if (Math.abs(a[k]! - b[k]!) >= CHANGE_LEVEL) n++; return n / a.length; };
+  const round = (v: number): number => Math.round(v * 1000) / 1000;
+  return { share: round(share(frame)), before: round(Math.max(...[8, 12, 16, 20].map((d) => share(frame - d)))) };
+}
+
 const WIDTH = 160;
 export async function measureVideo(video: string, ffmpeg: string, fps: number, facts: { width: number; height: number; durationS: number }): Promise<VideoReading> {
   const height = Math.max(2, Math.round(WIDTH * facts.height / facts.width / 2) * 2);
@@ -50,5 +60,5 @@ export async function measureVideo(video: string, ffmpeg: string, fps: number, f
   const first = frames[0] ?? new Uint8Array(size);
   const level = mean(first);
   const openingDetail = Math.sqrt(first.reduce((a, b) => a + (b - level) ** 2, 0) / size);
-  return { seconds: facts.durationS, openingDetail, stills: stillRuns(frames, fps), flashes: countFlashes(frames.map((f) => luminance(mean(f))), fps) };
+  return { seconds: facts.durationS, openingDetail, stills: stillRuns(frames, fps), flashes: countFlashes(frames.map((f) => luminance(mean(f))), fps), changeAt: (frame) => changeAt(frames, frame) };
 }

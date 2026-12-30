@@ -1,7 +1,9 @@
 /** Gate A: nothing ships whose origin and licence are not written down. */
 import { existsSync, statSync } from "node:fs";
-import { dirname, relative, resolve } from "node:path";
-import { hashFile } from "../../shared/index.ts";
+import { dirname, resolve } from "node:path";
+import { z } from "zod";
+import { hashFile, Vid2Error } from "../../shared/index.ts";
+import { timelineInputs } from "../../pipeline/load.ts";
 import type { Timeline } from "../../timeline/index.ts";
 import { readJson, shown } from "../project.ts";
 import type { Project } from "../project.ts";
@@ -14,7 +16,7 @@ const FREE = ["CC0-1.0", "PUBLIC-DOMAIN", "MIT", "APACHE-2.0", "BSD-2-CLAUSE", "
 const CREDIT = ["CC-BY-4.0", "CC-BY-3.0", "CC-BY-SA-4.0", "CC-BY-SA-3.0"];
 
 function licenceProblem(asset: FilmAsset, commercial: boolean): string | null {
-  const id = asset.license.trim().toUpperCase();
+  const id = asset.license.trim().toUpperCase().replace(/[\s_]+/g, "-");
   const say = (text: string): string => `${asset.path}: ${text}`;
   if (/(^|-)NC(-|$)|NON-?COMMERCIAL/.test(id)) return commercial ? say(`${asset.license} does not allow a commercial film`) : asset.credit ? null : say("needs a credit line");
   if (/(^|-)ND(-|$)|NO-?DERIV/.test(id)) return say(`${asset.license} does not allow edits, and a cut is an edit`);
@@ -26,32 +28,39 @@ function licenceProblem(asset: FilmAsset, commercial: boolean): string | null {
   return say(`licence ${asset.license} is not recognised; use an SPDX id such as CC0-1.0 or CC-BY-4.0, or a licensed/commissioned origin with terms`);
 }
 
+const SongFiles = z.looseObject({
+  tracks: z.array(z.looseObject({ instrument: z.string().optional(), layers: z.array(z.looseObject({ instrument: z.string().optional() })).optional() })).default([]),
+  audioTracks: z.array(z.looseObject({ clips: z.array(z.looseObject({ file: z.string() })).default([]) })).default([]),
+});
+
 /** Files a song pulls in from outside music2: sample kits, imported instruments and audio clips. */
 async function songFiles(project: Project): Promise<string[]> {
   const { score } = project.film;
   if (score.engine !== "music2") return [];
   const path = project.at(score.song);
   if (!existsSync(path)) return [];
-  const song = await readJson(path, "song") as { tracks?: { instrument?: string; layers?: { instrument?: string }[] }[]; audioTracks?: { clips?: { path?: string; source?: string }[] }[] };
+  const song = SongFiles.safeParse(await readJson(path, "song"));
+  if (!song.success) throw new Vid2Error("E_SCHEMA", `${score.song} is not a music2 song`, { fix: `music2 validate ${score.song}` });
   const local = (file: string): string => shown(project, resolve(dirname(path), file));
-  const instruments = (song.tracks ?? []).flatMap((t) => [t.instrument, ...(t.layers ?? []).map((l) => l.instrument)]).filter((x): x is string => typeof x === "string");
+  const instruments = song.data.tracks.flatMap((t) => [t.instrument, ...(t.layers ?? []).map((l) => l.instrument)]).filter((x) => x !== undefined);
   return [...instruments.flatMap((i) => { const [scheme, ...rest] = i.split(":"); return scheme === "user" ? [i] : scheme === "kit" || scheme === "sfz" ? [local(rest.join(":"))] : []; }),
-    ...(song.audioTracks ?? []).flatMap((t) => (t.clips ?? []).flatMap((c) => { const file = c.path ?? c.source; return file ? [local(file)] : []; }))];
+    ...song.data.audioTracks.flatMap((t) => t.clips.map((c) => local(c.file)))];
 }
 
-export function timelineFiles(timeline: Timeline, base: string): string[] {
-  const sources = Object.values(timeline.sources).flatMap((s) => ("path" in s ? [s.path] : "session" in s ? [s.session] : []));
-  const fonts = Object.values(timeline.fonts).flatMap((f) => (f.path ? [f.path] : []));
-  const luts = [...timeline.effects, ...timeline.scenes.flatMap((s) => s.effects)].flatMap((e) => (e.type === "grade" && e.lut ? [e.lut] : []));
-  return [...sources, ...fonts, ...luts].map((file) => resolve(base, file));
+/** Things made by a provider have no file of their own in the project; they are listed by what made them. */
+function generatedMedia(timeline: Timeline): string[] {
+  const { audio } = timeline;
+  return [...Object.entries(timeline.sources).filter(([, s]) => s.type === "generate").map(([id]) => `generated:${id}`),
+    ...(audio?.voice ?? []).flatMap((v) => ("tts" in v ? [`generated:voice-${v.tts.provider}`] : [])),
+    ...(audio?.cues ?? []).flatMap((c) => (/^[a-z]+:/.test(c.sfx) && !c.sfx.startsWith("preset:") ? [`generated:sfx-${c.sfx.split(":")[0]}`] : [])),
+    ...(audio?.music && "provider" in audio.music ? [`generated:music-${audio.music.provider}`] : [])];
 }
 
 export async function assetChecks(project: Project, timeline: Timeline): Promise<FilmCheck[]> {
   const { film } = project;
-  const listed = new Set(film.assets.map((a) => (a.path.startsWith("user:") ? a.path : relative(project.dir, project.at(a.path)))));
-  const used = [...timelineFiles(timeline, dirname(project.at(film.timeline))).map((f) => relative(project.dir, f)), ...await songFiles(project)];
-  const generated = Object.entries(timeline.sources).filter(([, s]) => s.type === "generate").map(([id]) => `generated:${id}`);
-  const all = [...new Set([...used, ...generated])];
+  const listed = new Set(film.assets.map((a) => (/^(user|generated):/.test(a.path) ? a.path : shown(project, project.at(a.path)))));
+  const base = dirname(project.at(film.timeline));
+  const all = [...new Set([...timelineInputs(timeline).map((file) => shown(project, resolve(base, file))), ...await songFiles(project), ...generatedMedia(timeline)])];
   const unlisted = all.filter((file) => !listed.has(file));
   const licences = film.assets.flatMap((asset) => licenceProblem(asset, film.commercial) ?? []);
   const changed: string[] = [];
@@ -68,6 +77,6 @@ export async function assetChecks(project: Project, timeline: Timeline): Promise
     film.assets.length ? check("A2", "Licences allow this film", "declared", licences, `${film.assets.length} entries allow a ${film.commercial ? "commercial" : "non-commercial"} film`)
       : skipped("A2", "Licences allow this film", "declared", "not_applicable", "no assets"),
     pinned.length || changed.length ? check("A3", "Listed files are present and unchanged", "measured", changed, `${pinned.length} files match their recorded SHA-256`)
-      : skipped("A3", "Listed files are present and unchanged", "measured", film.assets.length ? "not_applicable" : "not_applicable", "no recorded SHA-256 to compare"),
+      : skipped("A3", "Listed files are present and unchanged", "measured", "not_applicable", "no recorded SHA-256 to compare"),
   ];
 }

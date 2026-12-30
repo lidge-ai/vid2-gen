@@ -16,6 +16,10 @@
     ]
   },
   "maxFileMb": 4096,
+  "codecs": [
+    "h264",
+    "hevc"
+  ],
   "phoneWidthPt": 390,
   "safe": [
     {

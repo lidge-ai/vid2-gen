@@ -6,6 +6,7 @@ import { isVid2Error } from "../shared/index.ts";
 import type { ResolvedScene } from "../timeline/index.ts";
 import { parseCueSheet } from "../score/index.ts";
 import type { CueSheet } from "../score/index.ts";
+import { scoreProblems } from "./receipt.ts";
 import { filmSheet, plannedShots } from "./plan.ts";
 import type { PlannedShot } from "./plan.ts";
 import { readJson } from "./project.ts";
@@ -20,7 +21,7 @@ export interface ShotView {
   fromFrame: number; toFrame: number; caption: TextWindow | null; label: TextWindow | null;
 }
 export interface FilmContext {
-  project: Project; loaded: LoadedTimeline; plan: CueSheet; sheet: CueSheet | null; fps: number; text: TextTrack; shots: ShotView[];
+  project: Project; loaded: LoadedTimeline; plan: CueSheet; sheet: CueSheet | null; fps: number; text: TextTrack; shots: ShotView[]; scoreProblems: string[];
 }
 
 export async function loadContext(project: Project): Promise<FilmContext> {
@@ -42,7 +43,7 @@ export async function loadContext(project: Project): Promise<FilmContext> {
       caption: shot.caption ? captionWindow(text, shot.caption, fromFrame, toFrame, fps) : null,
       label: shot.truth.label ? captionWindow(text, shot.truth.label, fromFrame, toFrame, fps) : null };
   });
-  return { project, loaded, plan: filmSheet(film), sheet, fps, text, shots };
+  return { project, loaded, plan: filmSheet(film), sheet, fps, text, shots, scoreProblems: sheet ? await scoreProblems(project) : [] };
 }
 
 /** A readable reason when the timeline cannot be loaded; other errors are bugs and propagate. */
