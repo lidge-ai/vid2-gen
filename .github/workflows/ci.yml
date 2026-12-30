@@ -143,9 +143,30 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  # The ship check once on Windows (paths, libass, renames), apart from the unit run so slow renders do not starve it.
+  films-windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: |
+          for ($i = 1; $i -le 3; $i++) {
+            choco install ffmpeg -y --no-progress
+            if (Test-Path "C:\ProgramData\chocolatey\bin\ffmpeg.exe") { break }
+            Start-Sleep -Seconds (20 * $i)
+          }
+      - run: npm ci
+      - run: node --test --test-timeout=900000 tests/films/ship.test.ts
+        env:
+          VID2_REQUIRE_FFMPEG: '1'
+
   ci:
     if: always()
-    needs: [checks, test, pack, bun, films]
+    needs: [checks, test, pack, bun, films, films-windows]
     runs-on: ubuntu-latest
     steps:
       - name: Require all jobs
@@ -155,4 +176,5 @@ jobs:
           PACK: ${{ needs.pack.result }}
           BUN: ${{ needs.bun.result }}
           FILMS: ${{ needs.films.result }}
-        run: test "$CHECKS" = success && test "$TEST" = success && test "$PACK" = success && test "$BUN" = success && test "$FILMS" = success
+          FILMS_WINDOWS: ${{ needs.films-windows.result }}
+        run: test "$CHECKS" = success && test "$TEST" = success && test "$PACK" = success && test "$BUN" = success && test "$FILMS" = success && test "$FILMS_WINDOWS" = success
