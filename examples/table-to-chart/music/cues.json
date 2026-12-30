@@ -1,0 +1,113 @@
+{
+  "kind": "cue-sheet",
+  "version": 1,
+  "bpm": 120,
+  "meter": 4,
+  "offset": 0,
+  "bars": 9,
+  "durationS": 18,
+  "sections": [
+    {
+      "id": "hook",
+      "role": "intro",
+      "bar": 1,
+      "bars": 1,
+      "startS": 0,
+      "endS": 2
+    },
+    {
+      "id": "table",
+      "role": "build",
+      "bar": 2,
+      "bars": 1,
+      "startS": 2,
+      "endS": 4
+    },
+    {
+      "id": "paste",
+      "role": "build",
+      "bar": 3,
+      "bars": 1,
+      "startS": 4,
+      "endS": 6
+    },
+    {
+      "id": "chart",
+      "role": "hook",
+      "bar": 4,
+      "bars": 2,
+      "startS": 6,
+      "endS": 10
+    },
+    {
+      "id": "close",
+      "role": "hook",
+      "bar": 6,
+      "bars": 1,
+      "startS": 10,
+      "endS": 12
+    },
+    {
+      "id": "again",
+      "role": "groove",
+      "bar": 7,
+      "bars": 2,
+      "startS": 12,
+      "endS": 16
+    },
+    {
+      "id": "end",
+      "role": "outro",
+      "bar": 9,
+      "bars": 1,
+      "startS": 16,
+      "endS": 18
+    }
+  ],
+  "markers": [
+    {
+      "id": "rise",
+      "kind": "riser",
+      "bar": 4,
+      "beat": 1,
+      "atS": 6
+    },
+    {
+      "id": "drop",
+      "kind": "drop",
+      "bar": 4,
+      "beat": 1,
+      "atS": 6
+    },
+    {
+      "id": "redraw",
+      "kind": "hit",
+      "bar": 8,
+      "beat": 1,
+      "atS": 14
+    },
+    {
+      "id": "last",
+      "kind": "hit",
+      "bar": 9,
+      "beat": 1,
+      "atS": 16
+    }
+  ],
+  "silences": [
+    {
+      "id": "breath",
+      "bar": 3,
+      "beat": 4,
+      "beats": 1,
+      "startS": 5.5,
+      "endS": 6
+    }
+  ],
+  "source": {
+    "tool": "music2",
+    "version": "0.4.0",
+    "file": "song.json",
+    "sha256": "f2ac56e18763444588394ad588ba67a31626ef61ff087ef0598299e198ed2d1c"
+  }
+}

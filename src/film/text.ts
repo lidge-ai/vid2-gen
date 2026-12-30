@@ -68,11 +68,16 @@ function carriers(list: ReadableText[], wanted: string[]): ReadableText[] | null
   const share = (has: (word: string) => boolean): number => wanted.filter(has).length;
   joined.sort((a, b) => share(b.has) - share(a.has));
   const used = new Set<ReadableText>();
+  // A drawn "29" next to the caption is not the caption: among several matches, the size most of the caption is set in wins.
+  const sizes = new Map<number, number>();
+  for (const t of joined[0]?.texts ?? []) if (wanted.some((w) => words(t.text).includes(w))) sizes.set(t.size, (sizes.get(t.size) ?? 0) + 1);
+  const usual = [...sizes].sort((a, b) => b[1] - a[1])[0]?.[0];
   for (const word of wanted) {
     const layer = joined.find((x) => x.has(word));
     if (!layer) return null;
     const direct = layer.texts.filter((x) => words(x.text).includes(word));
-    for (const text of direct.length ? direct : layer.texts) used.add(text);
+    const same = direct.filter((x) => x.size === usual);
+    for (const text of same.length ? same : direct.length ? direct : layer.texts) used.add(text);
   }
   return [...used];
 }

@@ -1,0 +1,118 @@
+{
+  "kind": "cue-sheet",
+  "version": 1,
+  "bpm": 92,
+  "meter": 4,
+  "offset": 0,
+  "bars": 8,
+  "durationS": 20.869565,
+  "sections": [
+    {
+      "id": "question",
+      "role": "intro",
+      "bar": 1,
+      "bars": 1,
+      "startS": 0,
+      "endS": 2.608696
+    },
+    {
+      "id": "piece",
+      "role": "build",
+      "bar": 2,
+      "bars": 2,
+      "startS": 2.608696,
+      "endS": 7.826087
+    },
+    {
+      "id": "stack",
+      "role": "build",
+      "bar": 4,
+      "bars": 2,
+      "startS": 7.826087,
+      "endS": 13.043478
+    },
+    {
+      "id": "answer",
+      "role": "hook",
+      "bar": 6,
+      "bars": 2,
+      "startS": 13.043478,
+      "endS": 18.26087
+    },
+    {
+      "id": "end",
+      "role": "outro",
+      "bar": 8,
+      "bars": 1,
+      "startS": 18.26087,
+      "endS": 20.869565
+    }
+  ],
+  "markers": [
+    {
+      "id": "page-365",
+      "kind": "hit",
+      "bar": 3,
+      "beat": 1,
+      "atS": 5.217391
+    },
+    {
+      "id": "strip-2",
+      "kind": "hit",
+      "bar": 4,
+      "beat": 3,
+      "atS": 9.130435
+    },
+    {
+      "id": "strip-3",
+      "kind": "hit",
+      "bar": 4,
+      "beat": 4,
+      "atS": 9.782609
+    },
+    {
+      "id": "strip-4",
+      "kind": "hit",
+      "bar": 5,
+      "beat": 1,
+      "atS": 10.434783
+    },
+    {
+      "id": "stack-rise",
+      "kind": "riser",
+      "bar": 6,
+      "beat": 1,
+      "atS": 13.043478
+    },
+    {
+      "id": "answer-drop",
+      "kind": "drop",
+      "bar": 6,
+      "beat": 1,
+      "atS": 13.043478
+    },
+    {
+      "id": "end-hit",
+      "kind": "hit",
+      "bar": 8,
+      "beat": 1,
+      "atS": 18.26087
+    }
+  ],
+  "silences": [
+    {
+      "id": "stack-breath",
+      "bar": 5,
+      "beat": 4,
+      "beats": 1,
+      "startS": 12.391304,
+      "endS": 13.043478
+    }
+  ],
+  "source": {
+    "tool": "music2",
+    "version": "0.4.0",
+    "file": "song.json",
+    "sha256": "8128243da439872640ff4db44348ce0a37f53c091341d8e69c3e732f224de839"
+  }
+}

@@ -53,6 +53,7 @@
     "!examples/ima2-launch/check-sync.mjs",
     "!examples/*/media",
     "!examples/*/out",
+    "!examples/*/qa",
     "!examples/*/.work",
     "!examples/*/*.vid2cap",
     "!examples/opencodex-*",

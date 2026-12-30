@@ -1,0 +1,214 @@
+{
+  "$schema": "https://raw.githubusercontent.com/lidge-ai/vid2-gen/main/schema/film.v1.json",
+  "kind": "film",
+  "version": 1,
+  "title": "Table to chart",
+  "target": "x-landscape",
+  "form": "result-first",
+  "commercial": true,
+  "brief": {
+    "claim": "Paste a table, get a chart",
+    "audience": "People who keep small tables in a spreadsheet or an email and have never used this page. They know copy and paste.",
+    "action": "Run vid2 example new table-to-chart, open site/index.html and paste a table of their own.",
+    "proof": "One recording of the real page at real speed: a table is copied and pasted, and the bars rise half a second later."
+  },
+  "direction": {
+    "look": "A ledger sheet. Pale green ruled paper and dark ink, because the subject is a table; the rules of the paper become the scale of the chart. One red, the ink of a library date stamp, used only for the data.",
+    "type": "Archivo Narrow Bold for captions, titles and values; DM Mono Medium for anything that is a table cell or a command. Captions are 124 px, always top left.",
+    "motion": "The page moves, the film mostly does not: a pointer crosses the bars, the bars rise in one move, the camera travels once from box to chart. Hard cuts on bar lines. Captions are set, never animated.",
+    "sound": "House at 120 bpm, so a beat is exactly 15 frames. The music stops for the beat of the paste, leaves one key sound, and returns on the drop with the chart. One chord a bar, so the second table has its own colour.",
+    "rejected": [
+      "A browser window around the page: the frame would shrink the only thing that matters.",
+      "Typing the table in: the claim is paste.",
+      "A chart in several colours: one series needs one colour."
+    ]
+  },
+  "score": {
+    "engine": "music2",
+    "genre": "house",
+    "bpm": 120,
+    "key": "E minor",
+    "seed": 1
+  },
+  "shots": [
+    {
+      "cues": [],
+      "silences": [],
+      "truth": {
+        "kind": "capture"
+      },
+      "id": "hook",
+      "role": "hook",
+      "bars": 1,
+      "purpose": "The finished chart fills the frame with the claim above it; a pointer crosses the bars.",
+      "shows": [
+        "claim",
+        "result"
+      ],
+      "caption": "Paste a table, get a chart",
+      "section": "intro"
+    },
+    {
+      "cues": [],
+      "silences": [],
+      "truth": {
+        "kind": "capture"
+      },
+      "id": "table",
+      "role": "setup",
+      "bars": 1,
+      "purpose": "The plain table it came from, picked up with one click.",
+      "shows": [
+        "product"
+      ],
+      "caption": "Start with a plain table",
+      "section": "build"
+    },
+    {
+      "cues": [],
+      "silences": [
+        {
+          "id": "breath",
+          "bar": 1,
+          "beat": 4,
+          "beats": 1
+        }
+      ],
+      "truth": {
+        "kind": "capture"
+      },
+      "id": "paste",
+      "role": "proof",
+      "bars": 1,
+      "purpose": "Click in the empty box and paste. The text lands one beat before the drop.",
+      "shows": [
+        "product"
+      ],
+      "caption": "Paste it in the box",
+      "section": "build"
+    },
+    {
+      "cues": [
+        {
+          "id": "rise",
+          "kind": "riser",
+          "bar": 1,
+          "beat": 1
+        },
+        {
+          "id": "drop",
+          "kind": "drop",
+          "bar": 1,
+          "beat": 1
+        }
+      ],
+      "silences": [],
+      "truth": {
+        "kind": "capture"
+      },
+      "id": "chart",
+      "role": "payoff",
+      "bars": 2,
+      "purpose": "The same recording goes on: the bars rise on the drop and stay.",
+      "shows": [
+        "result"
+      ],
+      "caption": "Seven rows, seven bars",
+      "endState": "A finished bar chart with seven labelled bars, one for each row of the table",
+      "section": "hook"
+    },
+    {
+      "cues": [],
+      "silences": [],
+      "truth": {
+        "kind": "capture"
+      },
+      "id": "close",
+      "role": "proof",
+      "bars": 1,
+      "purpose": "Close on the tallest bar and its value, the number from the table.",
+      "shows": [
+        "result"
+      ],
+      "caption": "Your numbers, untouched",
+      "section": "hook"
+    },
+    {
+      "cues": [
+        {
+          "id": "redraw",
+          "kind": "hit",
+          "bar": 2,
+          "beat": 1
+        }
+      ],
+      "silences": [],
+      "truth": {
+        "kind": "capture"
+      },
+      "id": "again",
+      "role": "proof",
+      "bars": 2,
+      "purpose": "A second table goes into the same box; the camera follows it to the chart, which redraws.",
+      "shows": [
+        "product",
+        "result"
+      ],
+      "caption": "New table, new chart",
+      "section": "groove"
+    },
+    {
+      "cues": [
+        {
+          "id": "last",
+          "kind": "hit",
+          "bar": 1,
+          "beat": 1
+        }
+      ],
+      "silences": [],
+      "truth": {
+        "kind": "graphic"
+      },
+      "id": "end",
+      "role": "endcard",
+      "bars": 1,
+      "purpose": "One command to try it.",
+      "shows": [
+        "brand"
+      ],
+      "caption": "Try it yourself",
+      "section": "outro"
+    }
+  ],
+  "assets": [
+    {
+      "path": "page.vid2cap",
+      "what": "Screen recording of site/index.html, made with page.steps.json. All numbers are invented.",
+      "origin": "own",
+      "license": "own"
+    },
+    {
+      "path": "site/fonts/words.ttf",
+      "what": "Archivo Narrow Bold, subset",
+      "origin": "public",
+      "license": "OFL-1.1",
+      "url": "https://github.com/Omnibus-Type/ArchivoNarrow",
+      "author": "The Archivo Narrow Project Authors"
+    },
+    {
+      "path": "site/fonts/table.ttf",
+      "what": "DM Mono Medium, subset",
+      "origin": "public",
+      "license": "OFL-1.1",
+      "url": "https://github.com/googlefonts/dm-mono",
+      "author": "The DM Mono Project Authors"
+    },
+    {
+      "path": "media/score.wav",
+      "what": "Original score composed for this film with music2",
+      "origin": "music2",
+      "license": "own"
+    }
+  ]
+}

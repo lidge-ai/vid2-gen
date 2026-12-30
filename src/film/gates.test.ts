@@ -52,6 +52,7 @@ const broken: [string, string, RegExp, (f: Json, t: Json) => void][] = [
   ["C3", "a caption too small for a phone", /needs 14 pt/, (_f, t) => { layer(t, 1).size = 50; }],
   ["C4", "a caption under the platform's buttons", /safe area/, (_f, t) => { layer(t, 1).x = 10; }],
   ["C4", "a long caption that wraps past the bottom", /safe area/, (f, t) => { const long = "Any table with rows and columns works here at once"; f["shots"][1].caption = long; Object.assign(layer(t, 1), { text: long, y: 980, maxWidth: 700 }); }],
+  ["C5", "other text under the buttons", /sit where the platform puts buttons/, (_f, t) => { t["scenes"][0].layers.push({ type: "text", text: "edge note", size: 60, x: 5, y: 20, align: "left", animation: "none" }); }],
   ["C7", "letters the font does not have", /no letter for/, (f, t) => { f["shots"][1].caption = "표를 붙여 넣기"; layer(t, 1).text = "표를 붙여 넣기"; }],
   ["C5", "tiny print", /under 9 pt/, (_f, t) => { t["scenes"][0].layers.push({ type: "text", text: "tiny print", size: 20, y: 900, animation: "none" }); }],
   ["D1", "footage called a drawing", /not graphic/, (f, t) => { footage(t, 1); own(f); }],
@@ -73,7 +74,7 @@ const broken: [string, string, RegExp, (f: Json, t: Json) => void][] = [
 ];
 for (const [id, name, says, change] of broken) void test(`${id} catches ${name}`, async () => {
   const { of } = await run(change);
-  assert.equal(of(id).status, id === "C5" ? "warn" : "fail", JSON.stringify(of(id)));
+  assert.equal(of(id).status, id === "C5" || id === "G3" ? "warn" : "fail", JSON.stringify(of(id)));
   assert.match(of(id).detail.join("\n"), says);
 });
 

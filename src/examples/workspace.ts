@@ -7,7 +7,7 @@ import { examplesRoot, listExamples, unknownExample } from "./catalog.ts";
 import { MANIFEST_FILE } from "./manifest.ts";
 
 /** Workspace-only top-level folders (generated media, captures, renders, scratch) and Finder metadata anywhere. */
-export const WORKSPACE_ONLY = /^(media|out|\.work|[^\\/]+\.vid2cap)([\\/]|$)|(^|[\\/])\.DS_Store$/;
+export const WORKSPACE_ONLY = /^(media|out|qa|\.work|[^\\/]+\.vid2cap)([\\/]|$)|(^|[\\/])\.DS_Store$/;
 
 export function workspaceRoot(): string {
   return join(vid2Home(), "examples");

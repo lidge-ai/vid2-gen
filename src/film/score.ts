@@ -44,7 +44,7 @@ export async function scoreFilm(project: Project, opts: { recompose?: boolean; m
   if (score.engine === "music2") {
     const song = project.at(score.song);
     if (existsSync(audio) && !await readReceipt(audio)) throw new Vid2Error("E_INPUT", `${score.audio} was not made by vid2 film score and would be overwritten`, {
-      fix: 'move it, or set score.engine to "file" to use it as the score' });
+      fix: 'delete it if it is an old render, move it, or set score.engine to "file" to use it as the score' });
     await mkdir(dirname(song), { recursive: true }); await mkdir(dirname(audio), { recursive: true });
     const call = async (args: string[]): Promise<Record<string, unknown>> => { const r = await music2(args, opts.music2); warnings.push(...r.warnings); return r.data; };
     if (opts.recompose || !existsSync(song)) {

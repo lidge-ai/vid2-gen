@@ -1,0 +1,70 @@
+{
+  "name": "leap-day",
+  "title": "Leap Day: every four years, we owe a day",
+  "summary": "A 21-second vertical explainer made with the vid2 film workflow: one red strip of leftover time is stacked four times and dropped into February.",
+  "durationS": 20.9,
+  "size": "1080x1920",
+  "techniques": [
+    "a complete film project: film.json, planned cues, score, checks",
+    "one object to scale through every shot",
+    "one silent beat before the drop",
+    "a calendar grid that makes room for a new day",
+    "strips landing on beats with rising notes",
+    "all drawn with stage nodes"
+  ],
+  "goodFor": [
+    "vertical explainer for Shorts, Reels and TikTok",
+    "one fact or idea told with graphics",
+    "a film planned and checked with vid2 film"
+  ],
+  "needs": [
+    {
+      "tool": "ffmpeg"
+    },
+    {
+      "tool": "music2",
+      "note": "renders the score; set MUSIC2_BIN or put it on PATH"
+    },
+    {
+      "tool": "curl",
+      "note": "downloads the Rozha One typeface once"
+    }
+  ],
+  "edit": [
+    {
+      "file": "film.json",
+      "what": "the claim, captions, shot lengths, cues and licences"
+    },
+    {
+      "file": "build-timeline.mjs",
+      "what": "the drawings, colours and motion; keep the captions equal to film.json"
+    },
+    {
+      "file": "music/song.json",
+      "what": "the score; keep its cues"
+    }
+  ],
+  "steps": [
+    {
+      "run": "mkdir -p media && curl -fL https://raw.githubusercontent.com/google/fonts/4d42699bf090b45aecf174fdf5f1c26ec46e80fc/ofl/rozhaone/RozhaOne-Regular.ttf -o media/RozhaOne-Regular.ttf"
+    },
+    {
+      "run": "vid2 film score .",
+      "note": "Needs music2; keeps the edited song."
+    },
+    {
+      "run": "node build-timeline.mjs"
+    },
+    {
+      "run": "vid2 film check ."
+    },
+    {
+      "run": "vid2 preview timeline.json --at 0f,24f,150f,220f,330f,390f,396f,450f,600f --profile final --out out/preview"
+    },
+    {
+      "run": "vid2 film ship . --render",
+      "note": "Exits 0 when every check passes. A person still signs off."
+    }
+  ],
+  "output": "out/film.mp4"
+}

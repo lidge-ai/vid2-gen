@@ -1,4 +1,4 @@
-import { copyFile, link, mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, link, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fpsString, runChecked, Vid2Error } from "../shared/index.ts";
 import type { Fps } from "../shared/index.ts";
@@ -51,6 +51,8 @@ export async function finalizeFrames(opts: QuantizeOptions): Promise<QuantizedCa
   const first = opts.frames[slots[0]!]!;
   const { width, height } = jpegDimensions(await readFile(first.file));
   const seq = join(opts.dir, "seq");
+  // seq/ holds hard links to raw frames: left over from an earlier take, a copy would write through one into the new footage.
+  await rm(seq, { recursive: true, force: true });
   await mkdir(seq, { recursive: true });
   for (let i = 0; i < slots.length; i++) {
     const from = opts.frames[slots[i]!]!.file;

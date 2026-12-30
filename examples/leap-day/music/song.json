@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "title": "Leap Day",
+  "genre": "boom_bap",
+  "bpm": 92,
+  "meter": {"numerator":4,"denominator":4},
+  "key": "D minor",
+  "seed": 1,
+  "swing": 0.58,
+  "sampleRate": 44100,
+  "tailSeconds": 0,
+  "master": {"ceilingDb":-1,"targetLufs":-14},
+  "tracks": [
+    {"id":"kick","kind":"drums","instrument":"drums","pattern":"bd ~ ~ ~ ~ ~ ~ ~ ~ ~ bd ~ ~ ~ ~ ~","velocity":0.8,"gain":-4,"pan":0,"gate":0.9,"mono":false,"glide":0,"swing":false,"sends":{"reverb":0,"delay":0},"params":{}},
+    {"id":"snare","kind":"drums","instrument":"drums","pattern":"~ ~ ~ ~ sd ~ ~ ~ ~ ~ ~ ~ sd ~ ~ ~","velocity":0.8,"gain":0,"pan":0,"gate":0.9,"mono":false,"glide":0,"swing":false,"sends":{"reverb":0,"delay":0},"params":{}},
+    {"id":"hats","kind":"drums","instrument":"drums","pattern":"hh ~ hh ~ hh ~ hh ~ hh ~ hh ~ hh ~ hh ~","velocity":0.8,"gain":-7,"pan":0,"gate":0.9,"mono":false,"glide":0,"swing":true,"sends":{"reverb":0,"delay":0},"params":{}},
+    {"id":"bass","kind":"notes","instrument":"bass","pattern":"<[d2 ~ ~ ~ ~ ~ a2 ~ d2 ~ ~ ~ ~ ~ ~ ~] [bb1 ~ ~ ~ ~ ~ f2 ~ a1 ~ ~ ~ ~ ~ ~ ~]>","velocity":0.75,"gain":-3,"pan":0,"gate":0.9,"mono":true,"glide":0,"swing":false,"sends":{"reverb":0,"delay":0},"params":{}},
+    {"id":"melody","kind":"notes","instrument":"keys","pattern":"<[d4 ~ f4 ~ a4 ~ ~ ~ c5 ~ a4 ~ f4 ~ ~ ~] [bb3 ~ d4 ~ f4 ~ ~ ~ a4 ~ g4 ~ e4 ~ ~ ~]>","velocity":0.72,"gain":-6,"pan":0,"gate":0.8,"mono":false,"glide":0,"swing":false,"sends":{"reverb":0.25,"delay":0},"params":{}},
+    {"id":"roll","kind":"drums","instrument":"drums","velocity":0.32,"gain":-3,"params":{}},
+    {"id":"chords","kind":"notes","instrument":"keys","pattern":"<[[d3,a3,c4,f4]@6 ~ ~ [d3,a3,c4,f4]@4 ~ ~ ~ ~] [[bb2,f3,a3,d4]@6 ~ ~ [a2,e3,g3,c4]@4 ~ ~ ~ ~]>","velocity":0.7,"gain":-4,"gate":0.9,"sends":{"reverb":0.2,"delay":0},"params":{}},
+    {"id":"cues","kind":"drums","instrument":"sfx","gain":-9,"params":{"impactDecay":1.5,"pitchHz":146.83,"riserSemitones":12},"notes":[{"start":8,"length":1,"sample":"impact:1","velocity":0.55},{"start":12,"length":8,"sample":"riser","velocity":0.32},{"start":12,"length":8,"sample":"pitchriser","velocity":0.2},{"start":14,"length":1,"sample":"impact:1","velocity":0.55},{"start":15,"length":1,"sample":"impact:1","velocity":0.55},{"start":16,"length":1,"sample":"impact:1","velocity":0.55},{"start":20,"length":1,"sample":"impact","velocity":1},{"start":20,"length":1,"sample":"subdrop","velocity":0.7},{"start":28,"length":1,"sample":"impact:1","velocity":0.8}]}
+  ],
+  "sections": [
+    {"id":"question","bars":1,"role":"intro","patterns":{"kick":null,"snare":null,"bass":null,"melody":"d4 ~ ~ ~ f4 ~ ~ ~ a4 ~ ~ ~ ~ ~ ~ ~","chords":null}},
+    {"id":"piece","bars":2,"role":"build","patterns":{"snare":null,"bass":null,"roll":null,"melody":"<[d4 ~ ~ ~ f4 ~ ~ ~ d4 ~ ~ ~ f4 ~ ~ ~] [a4@6 ~ ~ g4@4 ~ ~ ~ ~]>","chords":null}},
+    {"id":"stack","bars":2,"role":"build","patterns":{"kick":"<[bd ~ ~ ~ ~ ~ ~ ~ bd ~ bd ~ bd ~ ~ ~] [bd ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~]>","snare":null,"hats":"<[hh ~ hh ~ hh ~ hh ~ hh ~ hh ~ ~ ~ ~ ~] ~>","bass":null,"roll":"<~ [sd ~ ~ ~ sd ~ ~ ~ sd ~ sd ~ ~ ~ ~ ~]>","melody":"<[d4 ~ ~ ~ ~ ~ ~ ~ f4 ~ ~ ~ a4 ~ ~ ~] [d5@8 ~ ~ ~ ~ ~ ~ ~ ~]>","chords":null}},
+    {"id":"answer","bars":2,"role":"hook","patterns":{"kick":"<[bd ~ ~ bd ~ ~ ~ ~ ~ ~ bd ~ ~ ~ ~ ~] [bd ~ ~ ~ ~ ~ ~ bd ~ ~ bd ~ ~ ~ ~ ~]>"}},
+    {"id":"end","bars":1,"role":"outro","patterns":{"kick":"bd@9 ~@7","snare":null,"hats":null,"bass":"d2@14 ~@2","melody":"d4@14 ~@2","chords":null}}
+  ],
+  "arrangement": [{"section":"question"},{"section":"piece"},{"section":"stack"},{"section":"answer"},{"section":"end"}],
+  "cues": {"markers":[{"id":"page-365","kind":"hit","bar":3,"beat":1},{"id":"strip-2","kind":"hit","bar":4,"beat":3},{"id":"strip-3","kind":"hit","bar":4,"beat":4},{"id":"strip-4","kind":"hit","bar":5,"beat":1},{"id":"stack-rise","kind":"riser","bar":6,"beat":1},{"id":"answer-drop","kind":"drop","bar":6,"beat":1},{"id":"end-hit","kind":"hit","bar":8,"beat":1}],"silences":[{"id":"stack-breath","bar":5,"beat":4,"beats":1}]}
+}

@@ -43,18 +43,18 @@
   },
   "vid2-examples": {
     "files": {
-      "SKILL.md": "d2309675c80c097cd414d8720653b36bf3e539a013f397329216525962f04f24"
+      "SKILL.md": "7ccb612d3f64bf5b14d38f72f4b7dcaf431e8bb2afa18cfeb3f53b6fd5444ff9"
     },
-    "sha256": "fdb26e8cde7a48f30ed53c43529f3f0adca62089da7891d82513135fdff7e7ec"
+    "sha256": "320382d513708cf4ea88ff52716c75f3ff2f9c9de63ade217f0f1bd5e1c566b3"
   },
   "vid2-film": {
     "files": {
       "SKILL.md": "a140ed58f8429294277b657ed1ef3d66c867b5a23b054e3f8d123c9bfaffe66e",
-      "references/checks.md": "a1099ab92d3e152b89743a9125aacd3b62a2c45fff2a4036e3d3664e68cc1a5e",
+      "references/checks.md": "8ad0aded4920d40cd6a9d4eb2c76cab3b5f89907b5ff9fa9e996a6adc0aea2b4",
       "references/manifest.md": "33370be7d889dc089e2e4a9230673432d656a41061cbe06499043d69fe552cdd",
       "references/score.md": "f8e06126a46bc322f443235bc75ed831934515e8c400ed56f7b57b70eab779ae"
     },
-    "sha256": "dcd835c4533ae767448c354cf65af60ea09c22f72a7d50e6cf65c7f01cf63b82"
+    "sha256": "aec5a25bfdaa8a335c2e5258efd3ec1c298348b152df6a538db5f46b565b65be"
   },
   "vid2-timeline": {
     "files": {
@@ -62,10 +62,10 @@
       "assets/timeline.v1.json": "80488922263d1515ae1f69d1ae29cca9323a2532385debaeeb27ee3dabb3173e",
       "references/errors.md": "17c8b9f69788a830f50c4c556c4b80fdfbfefdf270956457adfdb3cbd6e61a99",
       "references/recipes.md": "7b355de98ceb0a9e039497b9bccaa6b2b1d5d6410494a4725095df003be0f0b9",
-      "references/schema.md": "500e179e24f65a36bc9c3e4f9290c24f892cf67984f094e5beedd1bcbd6c2d27",
+      "references/schema.md": "a342bd1f5a95c9bfabdd9c03a7f9e068daf959eec8134c4dbf7ceb892fd5d906",
       "references/stage.md": "8ec0a2ac354f26f7aa10720e18b6ed1f02303da8747b62d1f35dc2b6b0895c60",
       "references/time.md": "976fbc096eb357b07140ea0eae38d6c9a7413e44ab1209a4c80ee2e3d0fceac3"
     },
-    "sha256": "42d122715dddab3a6487739a3cdf976804b634293af7acc3d31b7c5cc8ca3e8f"
+    "sha256": "775438182b8c32ff396b3107f52d604dc5ad60247aa1e19b7322b62322195572"
   }
 }

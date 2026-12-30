@@ -2,6 +2,7 @@
 import type { FilmContext, ShotView } from "../context.ts";
 import { pxPerPt } from "../catalog.ts";
 import { check, skipped } from "../report.ts";
+import { safeShare, scaleText } from "./captions.ts";
 import type { FilmCheck } from "../report.ts";
 import type { Shot } from "../schema.ts";
 
@@ -55,6 +56,7 @@ export function disclosureChecks(ctx: FilmContext): FilmCheck[] {
     if (!view.label || view.label.seconds < LABEL_S) labels.push(`shot ${shot.id}: label "${label}" is ${view.label ? `on screen for ${view.label.seconds.toFixed(1)} s, needs ${LABEL_S} s` : "not on screen"}`);
     else {
       const size = Math.min(...view.label.texts.map((t) => t.size)) * (ctx.project.target.output.width / ctx.loaded.resolved.width) / pxPerPt(ctx.project.target);
+      if (view.label.texts.some((t) => safeShare(scaleText(t, ctx), ctx.project.target) < 0.98)) labels.push(`shot ${shot.id}: label "${label}" leaves the safe area`);
       if (size < LABEL_PT) labels.push(`shot ${shot.id}: label is ${size.toFixed(1)} pt on a phone, needs ${LABEL_PT} pt`);
     }
   }

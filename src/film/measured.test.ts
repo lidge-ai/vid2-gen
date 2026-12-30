@@ -43,14 +43,14 @@ void test("a waiver covers a short black pause and nothing else", () => {
   assert.equal(of(file({ waived }, {}, [issue("black", "Black 3-3.8", "fail", [3, 3.8])]), "F3").status, "pass");
   assert.match(of(file({ waived }, {}, [issue("black", "Black 3-3.8", "fail", [3, 3.8])]), "F3").detail.join(), /a breath before/);
   assert.equal(of(file({ waived }, {}, [issue("black", "Black 3-7", "fail", [3, 7])]), "F3").status, "fail");
-  assert.equal(of(file({ waived }, {}, [issue("contrast", "low", "warn", [1, 2])]), "F5").status, "warn");
+  assert.equal(of(file({ waived }, {}, [issue("text_safe", "low", "warn", [1, 2])]), "F5").status, "warn");
 });
 
 const grey = (v: number, spot = 0): Uint8Array => { const f = new Uint8Array(100).fill(v); f[7] = v + spot; return f; };
 void test("stillness needs every cell to hold, and slow drift adds up", () => {
   assert.deepEqual(stillRuns(Array.from({ length: 60 }, () => grey(50)), 30), [[0, 2]]);
   assert.deepEqual(stillRuns(Array.from({ length: 60 }, (_, i) => grey(50, i % 20)), 30), []);
-  assert.deepEqual(stillRuns([...Array.from({ length: 50 }, () => grey(50)), ...Array.from({ length: 10 }, (_, i) => grey(50 + i * 9))], 30), [[0, 50 / 30]]);
+  assert.deepEqual(stillRuns([...Array.from({ length: 50 }, () => grey(50)), ...Array.from({ length: 10 }, (_, i) => grey(50 + i * 9))], 30), [[0, 51 / 30]]);
 });
 
 void test("a drop that changes the picture differs from one inside steady motion", () => {

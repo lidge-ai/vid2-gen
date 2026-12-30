@@ -14,13 +14,13 @@
 | C2 reading time | under 5/6 s, or faster than 20 characters a second (12 for Korean, also applied to Chinese and Japanese) | how hard the words are |
 | C3 phone size | caption under 14 pt when the film is as wide as a phone | text inside captured footage |
 | C4 safe area | caption under the platform's buttons | faces and products there |
-| C5 small print (warning) | other text under 9 pt | |
+| C5 other text (warning) | under 9 pt, or where the platform puts buttons | drawings |
 | C7 letters | the font has no shape for a character, so it would draw an empty box | |
-| C8 visible words | removing the words from the delivered frame changes nothing, or their contrast is under 4.5:1 (3:1 from 18 pt) | |
+| C8 visible words | removing the words from the delivered frame changes nothing, or their contrast is under 4.5:1 (3:1 from 18 pt) | text that is neither caption nor label |
 | C6 voice | a spoken line over a shot without a caption | whether they say the same |
 | D1 kind of picture | the shot's `truth.kind` contradicts its sources | a recording of something staged |
 | D2 speed | footage plays faster than declared; `sourceSpeed` declares speed-up already in the file | undeclared speed-up inside the file |
-| D3 labels | a sped-up, rebuilt, simulated or generated shot has no readable label for a second | |
+| D3 labels | a sped-up, rebuilt, simulated or generated shot has no readable label for a second inside the safe area | |
 | E1 shot list | scenes missing, extra or off their bars | |
 | E2 first 3 s | claim, product or result appears later | whether anyone cares |
 | E3 payoff | no payoff, no `endState`, or one that says it is still working | whether the picture matches the words |
@@ -32,13 +32,13 @@
 | F2 size and length | wrong frame size, rate, codec, length or file size for the target | |
 | F3 encoding | `vid2 qa` failure: format, frame count, black, sync. A timeline waiver counts only for black up to 1 s | |
 | F4 loudness | off -14 LUFS by more than 1, or no sound where it is expected | whether the mix is pleasant |
-| F5 contrast, margins (warning) | `vid2 qa` samples | |
+| F5 margins (warning) | text crosses the 5 % margin | |
 | G1 cues | the song's sections, drops, hits or silences differ from the plan, the song or WAV changed since `vid2 film score`, or a film without a score plays music | whether the song is any good |
 | G2 one grid | the timeline uses another beat map or another music file | |
-| G3 accents have a picture | nothing changes within two frames of a drop (a hit only warns) | whether it is the right change |
+| G3 drops are planned (warning) | no cut or new layer within two frames of a drop | motion inside a layer or a recording; G6 looks at the picture |
 | G4 silences | the music is over -50 dBFS inside one | |
 | G5 accents heard | no attack within 50 ms in the delivered sound; a drop under 1.5 dB lift warns | whether it feels good |
-| G6 drops seen | the picture does not change at a drop (no more than just before it: warning) | whether it is the right picture |
+| G6 accents seen | the picture does not change at a drop. Warns for a hit, and for a drop inside steady motion | whether it is the right picture |
 
 Limits with a source are listed in each `vid2 film choices target` entry. The rest are house rules, kept where the check lives in `src/film/gates/`.
 

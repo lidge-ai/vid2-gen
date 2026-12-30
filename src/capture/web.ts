@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Browser, BrowserContext, CDPSession, Locator, Page, chromium as ChromiumType } from "playwright-core";
@@ -96,6 +96,8 @@ export async function runSteps(page: Page, steps: Steps, recorder: ActionRecorde
 
 /** Ack CDP frames after writing; retain JPEGs and timestamp them on the session clock. */
 export async function startScreencast(cdpSession: CDPSession, opts: ScreencastOptions): Promise<Screencast> {
+  await rm(join(opts.dir, "seq"), { recursive: true, force: true });
+  await rm(join(opts.dir, "raw"), { recursive: true, force: true });
   await mkdir(join(opts.dir, "raw"), { recursive: true });
   const frames: CapturedFrame[] = [];
   const pending = new Set<Promise<void>>();

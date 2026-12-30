@@ -1,0 +1,71 @@
+{
+  "name": "table-to-chart",
+  "title": "Table to chart: paste a table, get a chart",
+  "summary": "An 18-second product film of a real, working page: a table is pasted and a bar chart rises on the drop. Made with the vid2 film workflow.",
+  "durationS": 18,
+  "size": "1920x1080",
+  "techniques": [
+    "one film.json from claim to licences",
+    "result first, payoff on the drop",
+    "one beat of silence for the real paste",
+    "one web recording cut into six shots",
+    "hard crops of a real page"
+  ],
+  "goodFor": [
+    "product demo for the X feed",
+    "launch film of a web tool",
+    "learning the vid2 film workflow"
+  ],
+  "needs": [
+    {
+      "tool": "ffmpeg"
+    },
+    {
+      "tool": "playwright chromium",
+      "note": "Records the page."
+    },
+    {
+      "tool": "music2",
+      "note": "Renders music/song.json."
+    }
+  ],
+  "edit": [
+    {
+      "file": "film.json",
+      "what": "claim, shots, captions, music cues and licences"
+    },
+    {
+      "file": "timeline.json",
+      "what": "captions, crops and cuts"
+    },
+    {
+      "file": "site/index.html",
+      "what": "the page in the film and its sample tables"
+    },
+    {
+      "file": "page.steps.json",
+      "what": "the recorded clicks and pastes"
+    },
+    {
+      "file": "music/song.json",
+      "what": "the score; run vid2 film score afterwards"
+    }
+  ],
+  "steps": [
+    {
+      "run": "vid2 capture web --serve site --steps page.steps.json --size 1600x726 --scale 3 --out page",
+      "note": "Delete page.vid2cap before recording again."
+    },
+    {
+      "run": "vid2 film score"
+    },
+    {
+      "run": "vid2 film check"
+    },
+    {
+      "run": "vid2 film ship --render",
+      "note": "Then look at qa/film/contact.png and qa/film/phone."
+    }
+  ],
+  "output": "out/film.mp4"
+}

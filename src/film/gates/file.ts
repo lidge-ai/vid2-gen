@@ -13,7 +13,7 @@ const from = (qa: QaReport, names: QaCheck[]): string[] => qa.issues.filter((i) 
 
 export function fileChecks(target: Target, file: RenderedFile | null, wantsSound: boolean): FilmCheck[] {
   const titles: [string, string][] = [["F1", "The file was rendered from this timeline"], ["F2", `Size and length for ${target.id}`], ["F3", "Encoding, length, black frames and sync"],
-    ["F4", "Loudness"], ["F5", "Text contrast and margins in the picture"]];
+    ["F4", "Loudness"], ["F5", "Text margins in the picture"]];
   if (!file) return titles.map(([id, title]) => skipped(id, title, "measured", "not_run", "no rendered film", "vid2 film ship --render"));
   const { facts } = file.qa; const { output, durationS, maxFileMb } = target;
   const { record } = file;
@@ -37,6 +37,6 @@ export function fileChecks(target: Target, file: RenderedFile | null, wantsSound
     check("F3", titles[2]![1], "measured", broken, meant.length ? `vid2 qa found no failure; meant black: ${[...new Set(file.waived.filter((w) => w.check === "black").map((w) => w.reason))].join("; ")}` : "vid2 qa found no failure", { fix: "waivers in the timeline cover only black pauses up to 1 s here" }),
     facts.audio || sound.length ? check("F4", titles[3]![1], "measured", sound, `${facts.audio?.integrated} LUFS, ${facts.audio?.truePeak} dBTP`, { measured: { ...facts.audio } })
       : skipped("F4", titles[3]![1], "measured", "not_applicable", "a silent film"),
-    check("F5", titles[4]![1], "measured", [...new Set(from(file.qa, ["contrast", "text_safe"]))], "contrast samples and 5 % margins are fine", { severity: "warn" }),
+    check("F5", titles[4]![1], "measured", [...new Set(from(file.qa, ["text_safe"]))], "all text keeps the 5 % margins", { severity: "warn" }),
   ];
 }
