@@ -5,7 +5,7 @@ import { animationOverride, escapeAssText, karaokeText } from "./animations.ts";
 import { cjkFontWarning, resolveFont } from "./fonts.ts";
 
 type TextLayer = LayerOf<"text">;
-interface Prepared { layer: TextLayer; style: string; family: string; x: number; y: number; size: number }
+interface Prepared { layer: TextLayer; style: string; family: string; x: number; y: number; size: number; soften: number }
 export interface AssDocument { content: string; fontFiles: string[]; fontsDir: string }
 
 /** CSS #RRGGBB[AA] to ASS &HAABBGGRR (ASS alpha is inverted). */
@@ -36,20 +36,18 @@ function durationMs(layer: TextLayer, ctx: BuildContext): number {
 }
 
 function styleKey(layer: TextLayer, family: string, size: number): string {
-  return JSON.stringify([family, layer.weight, size, layer.color, layer.align, layer.box, layer.shadow]);
+  return JSON.stringify([family, layer.weight, size, layer.color, layer.align, layer.box]);
 }
 
 function styleLine(name: string, p: Prepared): string {
   const { layer, family, size } = p;
   const box = layer.box;
-  const shadow = layer.shadow;
-  const back = box ? assColor(box.color) : shadow ? assColor(shadow.color) : assColor("#00000000");
+  const back = assColor(box ? box.color : "#00000000");
   const bold = ["semibold", "bold", "black"].includes(layer.weight) ? -1 : 0;
   const italic = layer.weight === "italic" ? -1 : 0;
   const border = box ? 3 : 1;
   const outline = box ? Math.max(0, Math.round(box.padding * size / layer.size)) : 0;
-  const shad = shadow ? Math.max(0, Math.round(shadow.y * size / layer.size)) : 0;
-  return `Style: ${name},${family.replaceAll(",", " ")},${Math.round(size)},${assColor(layer.color)},&HFF000000&,&H00000000&,${back},${bold},${italic},0,0,100,100,0,0,${border},${outline},${shad},${alignNumber(layer.align)},0,0,0,1`;
+  return `Style: ${name},${family.replaceAll(",", " ")},${Math.round(size)},${assColor(layer.color)},&HFF000000&,&H00000000&,${back},${bold},${italic},0,0,100,100,0,0,${border},${outline},0,${alignNumber(layer.align)},0,0,0,1`;
 }
 
 function dialogue(p: Prepared, ctx: BuildContext): string {
@@ -58,26 +56,45 @@ function dialogue(p: Prepared, ctx: BuildContext): string {
   const width = layer.maxWidth ? layer.maxWidth * ctx.scale : [...layer.text].length * p.size * 0.6;
   const motion = animationOverride(layer, x, y, ctx.scale, ms, width);
   const position = layer.animation === "rise" ? "" : `\\pos(${Math.round(x)},${Math.round(y)})`;
-  const shadow = layer.shadow ? `\\shad${Math.round(layer.shadow.y * ctx.scale)}\\blur${Math.round(layer.shadow.blur * ctx.scale)}\\4c${assColor(layer.shadow.color)}` : "";
-  const tags = `{\\an${alignNumber(layer.align)}${position}${shadow}${motion}}`;
+  const soften = p.soften ? `\\blur${Math.round(p.soften * 10) / 10}` : "";
+  const tags = `{\\an${alignNumber(layer.align)}${position}${motion}${soften}}`;
   const text = layer.animation === "type" ? karaokeText(layer.text, ms) : escapeAssText(layer.text);
   return `Dialogue: 0,${timestamp(layer.startSeconds)},${timestamp(layer.endSeconds)},${style},,0,0,0,,${tags}${text}`;
+}
+
+/**
+ * libass blurs an event as a whole, so a shadow made with \\shad and \\blur smears the letters too. The shadow is an event of its own, drawn first:
+ * the same words in its colour, moved down and blurred.
+ */
+function withShadows(layers: TextLayer[]): { layer: TextLayer; dy: number; blur: number }[] {
+  return layers.flatMap((layer) => {
+    const { shadow } = layer;
+    if (!shadow) return [{ layer, dy: 0, blur: 0 }];
+    const rest = { ...layer };
+    delete rest.shadow; delete rest.box;
+    // The blur entrance ends by setting blur and opacity itself, which would undo the shadow's own.
+    const animation = layer.animation === "blur" ? "fade" as const : layer.animation;
+    return [{ layer: { ...rest, color: shadow.color, animation }, dy: shadow.y, blur: shadow.blur }, { layer, dy: 0, blur: 0 }];
+  });
 }
 
 export function buildAss(layers: TextLayer[], ctx: BuildContext): AssDocument {
   const fontFiles = new Set<string>();
   const styles = new Map<string, string>();
   let fontsDir = "";
-  const prepared: Prepared[] = layers.map(layer => {
+  const prepared: Prepared[] = withShadows(layers).map(({ layer, dy, blur }) => {
     const font = resolveFont(layer.font, layer.weight, ctx);
     fontFiles.add(font.path);
     fontsDir = font.fontsDir;
     const warning = cjkFontWarning(layer.text, layer.font);
-    if (warning) process.stderr.write(`vid2 warn: ${warning}\n`);
+    if (warning && !blur) process.stderr.write(`vid2 warn: ${warning}\n`);
     const size = layer.size * ctx.scale;
+    const at = anchor(layer, ctx);
     const key = styleKey(layer, font.family, size);
     if (!styles.has(key)) styles.set(key, `T${styles.size + 1}`);
-    return { layer, style: styles.get(key)!, family: font.family, size, ...anchor(layer, ctx) };
+    return { layer, style: styles.get(key)!, family: font.family, size, x: at.x, y: at.y + dy * ctx.scale,
+      // The built-in engine averages over `blur` px to each side; this Gaussian looks the same.
+      soften: blur * 0.55 * ctx.scale };
   });
   const firstByStyle = new Map(prepared.map(p => [p.style, p]));
   const header = ["[Script Info]", "ScriptType: v4.00+", `PlayResX: ${ctx.width}`, `PlayResY: ${ctx.height}`,

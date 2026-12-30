@@ -16,6 +16,7 @@ Film projects: one path from an idea to a checked, signed-off film, with music2 
   `vid2-film` skill are new; the direction skill's brief table moved into `film.json`.
 - Two examples, `table-to-chart` (16:9) and `leap-day` (9:16), are complete film projects.
 - Fixed: slam and pop text and click ripples failed to render with ffmpeg 9.1 ("Frame size or format changed").
+- Fixed: with libass (Linux, Windows and most ffmpeg builds) a text `shadow` with blur also blurred the letters.
 - Fixed: recording a second time into the same `.vid2cap` folder could mix frames of both takes into the footage.
 - Fixed: `vid2 qa` measures a text layer's real wrapped box for its margin and contrast warnings instead of guessing one line.
 - Fixed: parallel vid2 processes could read a half-copied font from the shared cache and stop with a range error.

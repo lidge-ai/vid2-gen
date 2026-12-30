@@ -53,6 +53,16 @@ test("styles, colors, escaping, and run indices remain stable", () => {
   assert.match(first.ass.content, /Hi \\{A\\}\\NB/);
 });
 
+test("a shadow is an event of its own, so its blur never reaches the letters", () => {
+  const { content } = buildTextRuns([layer({ text: "Hi", animation: "none", shadow: { color: "#00000099", blur: 10, y: 4 } })], context(tempDir("vid2-ass-")), 0).ass;
+  const events = content.split("\n").filter((line) => line.startsWith("Dialogue:"));
+  assert.equal(events.length, 2);
+  assert.match(events[0]!, /\\pos\(160,94\).*\\blur5\.5/);
+  assert.match(events[1]!, /\\pos\(160,90\)/);
+  assert.doesNotMatch(events[1]!, /blur|shad/);
+  assert.match(content, /,&H66000000&,/);
+});
+
 test("CJK with a bundled Latin font produces an actionable warning", () => {
   assert.match(cjkFontWarning("안녕하세요", "sans") ?? "", /custom font/);
   assert.equal(cjkFontWarning("Hello", "sans"), undefined);

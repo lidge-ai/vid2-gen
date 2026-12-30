@@ -90,7 +90,7 @@ async function smallFilm(ctx: FilmContext, caption: Caption, only: boolean, tool
   const workDir = join(cacheDir("work"), `${hash.slice(0, 16)}-${name}`);
   await mkdir(workDir, { recursive: true });
   const plan = compileTimeline(t, { profile: "proxy", output: applyProfile(timelineOutput(t), "proxy"), workDir, ffmpeg: await probeFfmpeg({ tools }), ffprobe: tools.ffprobe, timelineHash: hash,
-    timelinePath: ctx.loaded.path, textBackend: "raster", mapStage });
+    timelinePath: ctx.loaded.path, mapStage });
   const out = join(workDir, `${name}.mp4`);
   await renderPlan(plan, { out });
   return out;
@@ -109,6 +109,8 @@ function overlapped(word: ReadableText, list: ReadableText[], caption: Caption):
 
 interface Box { x: number; y: number; w: number; h: number }
 const SIDE = 960;
+/** libass and the built-in rasterizer space letters slightly differently; the small renders use the film's own engine, the word boxes do not. */
+const slack = (word: ReadableText): number => word.size * 0.08;
 
 export async function readWords(ctx: FilmContext, video: string, frames: number, tools: ToolPaths): Promise<WordsReading[]> {
   const wanted = ctx.shots.flatMap((view) => ([["caption", view.shot.caption, view.caption], ["label", view.shot.truth.label, view.label]] as const)
@@ -130,7 +132,7 @@ export async function readWords(ctx: FilmContext, video: string, frames: number,
   for (const [n, { view, what, text }] of wanted.entries()) {
     const at = spelled[n]!; const start = at[0]?.frame ?? 0;
     const used = at.flatMap((a) => a.texts);
-    const pad = 2;
+    const pad = 2 + Math.ceil(Math.max(0, ...used.map(slack)) * k);
     const area: Box = { x: Math.max(0, Math.floor(Math.min(...used.map((b) => b.x)) * k) - pad), y: Math.max(0, Math.floor(Math.min(...used.map((b) => b.y)) * k) - pad), w: 0, h: 0 };
     area.w = Math.min(W - area.x, Math.ceil(Math.max(...used.map((b) => b.x + b.width)) * k) + pad - area.x); area.h = Math.min(H - area.y, Math.ceil(Math.max(...used.map((b) => b.y + b.height)) * k) + pad - area.y);
     if (area.w <= 0 || area.h <= 0) { readings.push({ shot: view.shot.id, what, text, seenS: 0, needsS: readingSeconds(text), contrast: 1, needsContrast: 3, visible: false }); continue; }
@@ -141,7 +143,7 @@ export async function readWords(ctx: FilmContext, video: string, frames: number,
     const small = Math.min(...used.map((b) => b.size)) / unit;
     const needsContrast = small >= 18 ? 3 : 4.5;
     const cut = (data: Uint8Array, i: number, b: ReadableText): Uint8Array => {
-      const x0 = Math.max(0, Math.floor(b.x * k) - area.x); const x1 = Math.min(area.w, Math.ceil((b.x + b.width) * k) - area.x); const y0 = Math.max(0, Math.floor(b.y * k) - area.y); const y1 = Math.min(area.h, Math.ceil((b.y + b.height) * k) - area.y);
+      const x0 = Math.max(0, Math.floor((b.x - slack(b)) * k) - area.x); const x1 = Math.min(area.w, Math.ceil((b.x + b.width + slack(b)) * k) - area.x); const y0 = Math.max(0, Math.floor(b.y * k) - area.y); const y1 = Math.min(area.h, Math.ceil((b.y + b.height) * k) - area.y);
       const row = Math.max(0, x1 - x0) * 3; const out = new Uint8Array(row * Math.max(0, y1 - y0));
       for (let y = y0; y < y1; y++) { const from = i * size + (y * area.w + x0) * 3; out.set(data.subarray(from, from + row), (y - y0) * row); }
       return out;
